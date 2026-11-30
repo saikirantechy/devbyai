@@ -6,7 +6,21 @@
  */
 
 // Types
-export type { Agent, AgentMetadata, AgentContext, AgentResult, AgentRole } from "./types.js";
+export type {
+  Agent,
+  AgentFile,
+  AgentMetadata,
+  AgentContext,
+  AgentResult,
+  AgentRole,
+  AgentRuntime,
+} from "./types.js";
+export {
+  BUILDER_PROMPT,
+  EXPLORER_PROMPT,
+  PLANNER_PROMPT,
+  REVIEWER_PROMPT,
+} from "./prompts.js";
 
 // Registry
 export { AgentRegistry, createDefaultAgentRegistry } from "./registry.js";

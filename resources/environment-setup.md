@@ -77,7 +77,8 @@ To type `devbyai` from **any terminal, any folder**, link the CLI globally.
 pnpm setup
 ```
 
-This adds `C:\Users\DELL\AppData\Local\pnpm` to your system PATH.
+This configures pnpm's global executable directory in your PATH. On Windows, it
+is typically `$env:LOCALAPPDATA\pnpm`.
 
 > **Important:** After running `pnpm setup`, close and reopen your terminal so the new PATH takes effect.
 
@@ -87,7 +88,7 @@ From the `apps/cli` folder:
 
 ```powershell
 cd apps/cli
-pnpm link --global
+pnpm add --global .
 ```
 
 ### Step 6c — Verify
@@ -216,7 +217,7 @@ pnpm setup
 # ⚠️ Close & reopen terminal after this
 
 cd apps/cli
-pnpm link --global
+pnpm add --global .
 
 # 4. Use it
 devbyai --help
@@ -230,7 +231,8 @@ devbyai demo
 
 | Problem | Fix |
 |---------|-----|
-| `devbyai` not recognized | Close and reopen terminal after `pnpm setup` |
+| `devbyai` not recognized | From the repo root, run `pnpm install` and `pnpm build`; then run `pnpm setup`, reopen PowerShell, and run `pnpm add --global .` from `apps/cli`. Confirm pnpm's global executable directory is on PATH. |
+| PowerShell blocks `pnpm` or `devbyai` scripts | Use the `.cmd` shim (for example, `pnpm.cmd` or `devbyai.cmd`), or set `RemoteSigned` for the current user with `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`. |
 | Build fails | Run `pnpm install` then `pnpm build` again |
 | Provider not configured | Set `OPENAI_API_KEY` (or relevant provider key) |
 | `tsup` not found | Run `pnpm install` to install workspace devDependencies |
