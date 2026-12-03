@@ -51,7 +51,7 @@ This document provides a comprehensive catalog of all **DEVBYAI slash commands**
 | `/thinking` | Switch model variant |
 | `/timeline` | Jump to message |
 | `/undo` | Undo previous message |
-| `/update` | Update {..} (context/configuration) |
+| `/update` | Update DEVBYAI configuration and dependencies. Checks for available updates and provides guidance on applying them. Use `devbyai upgrade` or `/upgrade` for package/model upgrades, and `/doctor` to check environment status. |
 | `/upgrade` | Update {...} (package/model upgrades) |
 | `/variants` | Switch model variant |
 | `/web` | Pair device (web pairing) |
