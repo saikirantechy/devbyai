@@ -39,7 +39,7 @@ With support for your preferred AI models and a future ecosystem of agents, tool
 When you launch DEVBYAI:
 
 ```bash
-devbyai
+pnpm dev
 ```
 
 The experience is designed to feel like entering your AI-powered development workspace.
@@ -154,7 +154,7 @@ DEVBYAI includes a powerful validation engine and debugging intelligence:
 DEVBYAI lives where developers already work.
 
 ```bash
-devbyai
+pnpm dev
 ```
 
 Ask naturally:
@@ -368,10 +368,16 @@ pnpm install
 pnpm build
 ```
 
-Start the CLI from the repository:
+Start the CLI from the repository during local development:
 
 ```bash
 pnpm dev
+```
+
+Run a command during local development:
+
+```bash
+pnpm dev -- <command>
 ```
 
 To run `devbyai` from any folder, first link the CLI globally by following the
@@ -407,7 +413,7 @@ DEVBYAI supports both command-based and interactive workflows.
 ## General
 
 ```bash
-devbyai
+pnpm dev
 ```
 
 Launch the DEVBYAI interactive environment.
@@ -417,7 +423,7 @@ Launch the DEVBYAI interactive environment.
 ## Version
 
 ```bash
-devbyai version
+pnpm dev -- version
 ```
 
 Display the current DEVBYAI version.
@@ -427,7 +433,7 @@ Display the current DEVBYAI version.
 ## Models
 
 ```bash
-devbyai models
+pnpm dev -- models
 ```
 
 View available and configured AI models.
@@ -437,7 +443,7 @@ View available and configured AI models.
 ## Doctor
 
 ```bash
-devbyai doctor
+pnpm dev -- doctor
 ```
 
 Check your DEVBYAI development environment.
@@ -447,7 +453,7 @@ Check your DEVBYAI development environment.
 ## Initialization
 
 ```bash
-devbyai init
+pnpm dev -- init
 ```
 
 Initialize DEVBYAI configuration.
