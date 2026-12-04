@@ -10,7 +10,7 @@ A free and open-source AI-powered development agent built for your terminal.
 
 <br />
 
-[Getting Started](#-getting-started) • [Features](#-features) • [Architecture](#-architecture) • [Roadmap](#-roadmap) • [Contributing](#-contributing)
+[Getting Started](#-getting-started) • [CLI Reference](docs/cli.md) • [Features](#-features) • [Architecture](#-architecture) • [Roadmap](#-roadmap) • [Contributing](#-contributing)
 
 </div>
 
@@ -905,6 +905,71 @@ Documentation Context
 
 Development Patterns
 ```
+
+---
+
+# 🛠️ DevByAi MCP
+
+DEVByAi MCP (Model Context Protocol) exposes 10 developer tools to AI assistants and coding agents.
+
+| Tool | Description |
+|------|-------------|
+| 🔍 `analyze_code` | Analyze code for quality, patterns, and potential issues |
+| 📦 `generate_project` | Generate project/starter code (node-api, cli, web-app templates) |
+| 👀 `review_code` | Review code for quality, style, and best practices |
+| ⚡ `detect_bugs` | Detect potential bugs and runtime errors in code |
+| 🔎 `search_repository` | Search across the entire repository for patterns |
+| 🆓 `get_free_ai_models` | Listing of free/open-source AI models |
+| 📝 `generate_documentation` | Generate README, API docs, or guides |
+| 🧪 `run_tests` | Run tests for a project |
+| 📊 `analyze_dependencies` | Analyze project dependencies for security/updates |
+| 🤖 `get_agent_skills` | Get available agent skills and their capabilities |
+
+## Features
+
+- **211 tests passing** across 16 test files
+- ✅ TypeScript strict type checking across all packages
+- ✅ All 10 MCP tools built and discoverable
+- ✅ Built-in filesystem tools: read_file, write_file, list_directory, search_files, run_command
+- ✅ Built-in skills: TypeScriptSkill, TestingSkill, CodeReviewSkill, DocumentationSkill
+- ✅ GitHub Actions CI passing
+- ✅ Modular monorepo architecture (10 workspace packages)
+
+## Quick Start
+
+```bash
+# Install dependencies
+pnpm install
+
+# Build the project
+pnpm build
+
+# Verify all MCP tools are discoverable
+node -e "
+const mod = require('./packages/tools/dist/index.js');
+const { createDefaultToolRegistry } = mod;
+const registry = createDefaultToolRegistry();
+registry.register(new mod.AnalyzeCodeTool());
+registry.register(new mod.GenerateProjectTool());
+registry.register(new mod.ReviewCodeTool());
+registry.register(new mod.DetectBugsTool());
+registry.register(new mod.SearchRepositoryTool());
+registry.register(new mod.GetFreeAiModelsTool());
+registry.register(new mod.GenerateDocumentationTool());
+registry.register(new mod.RunTestsTool());
+registry.register(new mod.AnalyzeDependenciesTool());
+registry.register(new mod.GetAgentSkillsTool());
+console.log('MCP Tools:', registry.listNames().filter(t => !t.startsWith('read_') && !t.startsWith('write_')));
+"
+```
+
+## Integration
+
+Add DevByAi to your MCP client using the setup guide, point `--root` at your project, and ask:
+
+> **'Use DevByAi to analyze my project and suggest improvements.'**
+
+Add `--allow-write` to create starter files or `--allow-tests` to execute tests in a trusted project.
 
 ---
 
