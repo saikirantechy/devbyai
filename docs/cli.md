@@ -1,153 +1,134 @@
 # DEVBYAI CLI Reference
 
-## Commands
+This page documents commands currently implemented by DEVBYAI. The slash commands in screenshots of other terminal agents (for example `/sessions`, `/share`, or `/worktrees`) are not DEVBYAI commands unless listed below.
 
-### `devbyai`
+## Start DEVBYAI
 
-Launch the DEVBYAI CLI with the welcome banner and workspace detection.
+From the repository root, build the project once and start the interactive CLI:
 
-**Example:**
+```bash
+pnpm build
+pnpm dev
+```
+
+You can also run the built entry point directly:
 
 ```bash
 node apps/cli/dist/index.js
 ```
 
-**Output:**
+## Interactive commands
 
-```
-╭──────────────────────────────────────────╮
-│              DEVBYAI                     │
-│              Dev By AI                   │
-│                                          │
-│    The Open Development Agent            │
-╰──────────────────────────────────────────╯
+At the `DEVBYAI >` prompt, enter a slash command or type a task in natural language. Use `/help` inside the interactive CLI to print this command list.
 
-  Workspace detected: ✓ my-project
+### Project intelligence
 
-  DEVBYAI v0.1.0
+| Command | Function |
+| --- | --- |
+| `/project` | Show detected project type, runtime, package manager, workspace, languages, and related project information. |
+| `/context` | Show selected project context files, why they were selected, and an estimated token count. |
+| `/map` | Show the project map. |
+| `/history` | Show task history recorded for this workspace. This is task history, not a session switcher. |
 
-  Ready.
-```
+### Validation and debugging
 
----
+| Command | Function |
+| --- | --- |
+| `/validate [quick\|standard\|full]` | Run project validation in the selected mode. With no mode, uses `standard`. An unrecognized mode also falls back to `standard`. |
+| `/errors` | Run validation and display detected errors grouped by category. |
+| `/failures` | Show recent validation failure history. |
+| `/debug` | Analyze validation errors and show project health, quick-fix suggestions, and debugging workflows. |
 
-### `devbyai [task]`
+Examples:
 
-Execute a development task through the pipeline.
-
-**Example:**
-
-```bash
-node apps/cli/dist/index.js "Build authentication for my app"
-```
-
-**Output:**
-
-```
-  Task: Build authentication for my app
-
-  ✓ Task complete
-    ✓ explore: [EXPLORE] Analyzing workspace...
-    ✓ plan: [PLAN] Planning implementation...
-    ✓ build: [BUILD] Implementation phase ready.
-    ✓ review: [REVIEW] No issues detected.
-    ✓ test: [TEST] Tests passed.
-    ✓ ship: [SHIP] Task complete.
+```text
+/validate
+/validate quick
+/validate full
 ```
 
-**Note:** In v0.1.0, tasks run through the MockProvider. Real AI integration is planned for v0.2.0.
+### Workspace and pipeline
 
----
+| Command | Function |
+| --- | --- |
+| `/workspace` | Show workspace location and detected Git, TypeScript, pnpm, and Node.js features. |
+| `/status` | Show DEVBYAI version, workspace, provider/model, provider readiness, and task totals. |
+| `/pipeline` | Display the Explore → Plan → Build → Review → Test → Ship pipeline. |
 
-### `devbyai demo`
+### Agents and workflows
 
-Run a read-only demo that showcases DEVBYAI's pipeline without modifying any files.
+| Command | Function |
+| --- | --- |
+| `/agents` | List built-in agents and their capabilities. |
+| `/skills` | Show skills active for the detected project type and available skill IDs. |
+| `/workflows` | List available workflows. |
 
-**Example:**
+These commands inspect available components; they do not switch agents, install skills, or select a workflow. DEVBYAI selects a workflow when a task is submitted.
+
+### AI and system
+
+| Command | Function |
+| --- | --- |
+| `/models` | Show the configured provider/model and available providers and models. This is informational; it does not switch models. |
+| `/doctor` | Check the environment, configuration, provider setup, agents, skills, and detected project type. |
+| `/clear` | Clear the terminal and redraw the compact session header. |
+| `/help` | Show interactive slash commands. |
+| `/exit` | Exit DEVBYAI. |
+
+### Submit a task
+
+Type a task description without a leading slash to run it through the development pipeline:
+
+```text
+Explain this project
+```
+
+```text
+Add input validation to the signup form
+```
+
+Task execution uses the provider and model configured for the current project. Configure the provider's API key in the environment when required; do not paste secrets into the prompt.
+
+## Standalone CLI commands
+
+These commands are run in your terminal, not at the interactive `DEVBYAI >` prompt:
+
+| Command | Function |
+| --- | --- |
+| `devbyai [task]` | Start the interactive CLI when no task is supplied, or execute the supplied task directly. |
+| `devbyai choose` | Display product selection grid (Desktop, CLI, Web, Cloud, Chat). |
+| `devbyai demo` | Run a read-only demonstration of the pipeline. |
+| `devbyai init` | Create `devbyai.json` in the current directory with default configuration. If the file already exists, it is left unchanged. |
+| `devbyai version` | Print the DEVBYAI version. |
+| `devbyai models` | List the active provider/model and available providers/models. |
+| `devbyai doctor` | Check the local development environment and provider configuration. |
+| `devbyai --help` or `devbyai -h` | Show standalone CLI usage and commands. |
+| `devbyai --version` or `devbyai -V` | Print the DEVBYAI version. |
+
+When running from a source checkout, use the built entry point in place of `devbyai`, for example:
 
 ```bash
 node apps/cli/dist/index.js demo
+node apps/cli/dist/index.js "Explain this project"
 ```
 
-**Output:**
+`demo` is read-only. A normal task may invoke configured tools and modify files according to the project's configuration and permission settings.
 
-```
-╭──────────────────────────────────────────╮
-│              DEVBYAI                     │
-│              Dev By AI                   │
-│                                          │
-│    The Open Development Agent            │
-╰──────────────────────────────────────────╯
+## Keyboard and terminal controls
 
-  DEVBYAI v0.1.0 DEMO
+DEVBYAI uses Node.js readline for interactive input:
 
-  Provider: MockProvider (demo mode)
-  Mode: Read-only — no files will be modified
+| Key/control | Function |
+| --- | --- |
+| `Enter` | Submit the current line. |
+| `Up` / `Down` | Navigate readline's input history in terminals that support it. |
+| `Ctrl+C` | Interrupt/close the interactive session. |
 
-  Workspace Detection
-  ────────────────────────────────────────
-  ✓ Workspace: my-project
-  ✓ TypeScript project detected
-  ✓ pnpm workspace detected
-  ✓ Git repository detected
+There are no DEVBYAI-specific shortcuts for switching sessions, changing models, opening a diff, or editing a prompt. Other readline editing keys can vary by terminal and operating system.
 
-  [1/5] EXPLORE
-  Scanning project structure...
+## Configuration
 
-    ✓ apps/cli
-    ✓ packages/core
-    ✓ packages/models
-    ✓ packages/tools
-    ✓ packages/config
-
-  [2/5] PLAN
-  Creating development strategy...
-
-    MockProvider active — planning is simulated
-
-  [3/5] BUILD
-  No files modified (demo mode).
-
-    ⚠ Demo mode: no changes applied
-
-  [4/5] REVIEW
-  Checking simulated implementation...
-
-    ✓ Review complete
-
-  [5/5] SHIP
-  Demo complete.
-
-  ════════════════════════════════════════
-
-  DEMO COMPLETE
-
-  DEVBYAI architecture is working.
-  Connect a real AI provider for full functionality.
-  See v0.2.0 roadmap for OpenAI/Anthropic integration.
-```
-
----
-
-### `devbyai init`
-
-Initialize DEVBYAI configuration in the current directory. Creates a `devbyai.json` file with default settings.
-
-**Example:**
-
-```bash
-node apps/cli/dist/index.js init
-```
-
-**Output:**
-
-```
-  Initializing DEVBYAI configuration...
-
-  ✓ Created devbyai.json
-```
-
-**Config file (`devbyai.json`):**
+Run `devbyai init` (or `node apps/cli/dist/index.js init`) to create a default `devbyai.json`:
 
 ```json
 {
@@ -161,102 +142,14 @@ node apps/cli/dist/index.js init
 }
 ```
 
----
+Set provider credentials through the provider's environment variable. For example, in PowerShell:
 
-### `devbyai version`
-
-Show the current DEVBYAI version.
-
-**Example:**
-
-```bash
-node apps/cli/dist/index.js version
+```powershell
+$env:OPENAI_API_KEY = "your-api-key"
 ```
 
-**Output:**
+Use `/models`, `devbyai models`, or `/doctor` to inspect provider configuration and readiness.
 
-```
-DEVBYAI v0.1.0
-```
+## Commands not currently implemented
 
----
-
-### `devbyai models`
-
-List available AI providers and models.
-
-**Example:**
-
-```bash
-node apps/cli/dist/index.js models
-```
-
-**Output:**
-
-```
-  Available Providers:
-    • Mock Provider (mock)
-      - mock-default
-      - mock-fast
-      - mock-precise
-
-  Note: Only MockProvider is available in v0.1.0
-  Real providers (OpenAI, Anthropic) coming in v0.2.0
-```
-
----
-
-### `devbyai doctor`
-
-Check the DEVBYAI environment and diagnose issues.
-
-**Example:**
-
-```bash
-node apps/cli/dist/index.js doctor
-```
-
-**Output:**
-
-```
-  DEVBYAI Environment Check
-
-  ✓ Node.js: v24.13.1
-  ✓ pnpm: 11.0.9
-  ✓ Platform: win32 (x64)
-  ✓ Workspace: devbyai
-  ✓ TypeScript: detected
-  ✓ pnpm workspace: detected
-  ✓ Git: initialized
-  ⚠ Config: No devbyai.json (using defaults)
-
-  All checks passed.
-```
-
----
-
-### `devbyai --help`
-
-Show all available commands.
-
-**Output:**
-
-```
-Usage: devbyai [options] [command] [task]
-
-DEVBYAI — AI Development Orchestrator
-
-Arguments:
-  task           Task to execute (optional)
-
-Options:
-  -V, --version  output the version number
-  -h, --help     display help for command
-
-Commands:
-  demo           Run DEVBYAI demo mode (read-only, no file changes)
-  init           Initialize DEVBYAI configuration
-  version        Show DEVBYAI version
-  models         List available AI providers and models
-  doctor         Check DEVBYAI environment and diagnose issues
-```
+The current CLI does not implement slash commands for session creation/switching, transcript export or sharing, diff/editor opening, model or agent switching, project navigation, plugins, MCP servers, pairing, themes, upgrades, worktrees, or device/web pairing. The implemented commands are listed above; use `/help` in the app as the runtime source of truth.

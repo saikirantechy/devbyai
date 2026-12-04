@@ -53,6 +53,36 @@ const program = new Command();
 
 program.name("devbyai").description("DEVBYAI — AI Development Orchestrator").version(getVersion());
 
+// --- devbyai choose ---
+program
+  .command("choose")
+  .description("Choose which DevByAi product to use")
+  .action(async () => {
+    const version = getVersion();
+    const config = getConfig();
+    const providerId = config.provider || "mock";
+    const provider = createDefaultProviderRegistry().create(providerId);
+
+    printBanner({ version });
+
+    console.log();
+    console.log(sectionHeader("SELECT YOUR DEVBYAI PRODUCT"));
+    console.log();
+    console.log("| Product | What it does | Get started |");
+    console.log("| ------- | ------------ | ----------- |");
+    console.log("| **DevByAi Desktop** | Run multiple coding agents in parallel on your computer. | Download for Windows, macOS, or Linux |");
+    console.log("| **DevByAi CLI** | Plan, code, and review changes from your terminal. | Install the CLI |");
+    console.log("| **DevByAi Web** | Build and ship full-stack apps in your browser. | Build an app |");
+    console.log("| **DevByAi Cloud** | Run coding agents on a GitHub repository you connect. | Connect a repository |");
+    console.log("| **DevByAi Chat** | Research a topic, explore an idea, or turn a problem into a plan. | Start a chat |");
+    console.log();
+    console.log("For the public page today, use **Install the CLI** for the available build and **Coming soon** for Desktop, Web, Cloud, and Chat until each product has a working entry point.");
+    console.log();
+    console.log(`  ${chalk.gray("Provider:")} ${chalk.cyan(provider?.name || "mock")}`);
+    console.log(`  ${chalk.gray("Model:")} ${chalk.white(config.model || "mock")}`);
+    console.log();
+  });
+
 // --- devbyai (main command) ---
 program.argument("[task]", "Task to execute (optional)").action(async (task?: string) => {
   const cwd = process.cwd();
