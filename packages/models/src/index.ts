@@ -5,6 +5,8 @@
  * AI model integration.
  */
 
+import { OpenAIProvider } from "./openai.js";
+
 // ---------------------------------------------------------------------------
 // Core ModelProvider Interface
 // ---------------------------------------------------------------------------
@@ -219,13 +221,7 @@ export function createDefaultProviderRegistry(): ProviderRegistry {
   // Always register mock provider
   registry.register(() => new MockProvider());
 
-  // Register OpenAI provider if available
-  try {
-    const { OpenAIProvider } = require("./openai.js") as typeof import("./openai.js");
-    registry.register(() => new OpenAIProvider());
-  } catch {
-    // OpenAI not available — mock only
-  }
+  registry.register(() => new OpenAIProvider());
 
   // Set default active provider
   registry.setActiveProvider("mock");

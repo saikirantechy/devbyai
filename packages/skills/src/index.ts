@@ -16,11 +16,14 @@ export { TypeScriptSkill, typescriptMetadata } from "./built-in/typescript.js";
 export { TestingSkill, testingMetadata } from "./built-in/testing.js";
 export { CodeReviewSkill, codeReviewMetadata } from "./built-in/code-review.js";
 export { DocumentationSkill, documentationMetadata } from "./built-in/documentation.js";
+export { UIUXSkill, uiUxMetadata } from "./built-in/ui-ux.js";
+export type { UIUXPreset } from "./built-in/ui-ux.js";
 
 import { CodeReviewSkill } from "./built-in/code-review.js";
 import { DocumentationSkill } from "./built-in/documentation.js";
 import { TestingSkill } from "./built-in/testing.js";
 import { TypeScriptSkill } from "./built-in/typescript.js";
+import { UIUXSkill } from "./built-in/ui-ux.js";
 import { SkillRegistry } from "./registry.js";
 
 /**
@@ -32,5 +35,6 @@ export function createBuiltInSkillRegistry(): SkillRegistry {
   registry.register(new TestingSkill());
   registry.register(new CodeReviewSkill());
   registry.register(new DocumentationSkill());
+  registry.register(new UIUXSkill());
   return registry;
 }

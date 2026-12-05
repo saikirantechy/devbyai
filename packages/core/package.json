@@ -18,6 +18,7 @@
     "clean": "node ../../scripts/clean.mjs"
   },
   "dependencies": {
+    "@devbyai/agents": "workspace:*",
     "@devbyai/config": "workspace:*",
     "@devbyai/tools": "workspace:*",
     "@devbyai/models": "workspace:*"
