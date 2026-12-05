@@ -24,7 +24,7 @@ CLI (apps/cli)
 
 | Package | Purpose |
 |---------|---------|
-| `@devbyai/cli` | Terminal interface, commands, UI |
+| `devbyai` | Terminal interface, commands, UI (published package) |
 | `@devbyai/core` | Orchestrator, pipeline, phase system |
 | `@devbyai/models` | AI provider abstraction |
 | `@devbyai/tools` | Tool system for filesystem and commands |

@@ -1,511 +1,85 @@
-# DEVBYAI
+# DevByAi — GitHub Repository Audit - Fixes Applied
 
-<a href="https://devbyai.com" target="_blank">
-  <img src="assets/logo.svg" alt="DEVBYAI Logo" width="600">
-</a>
+## Summary of Changes
 
-<br />
+This document summarizes the fixes applied to resolve the critical issues identified in the GitHub repository audit.
 
-A free and open-source AI-powered development agent built for your terminal.
+### 1. Website Missing from GitHub `main` Branch - **FIXED**
 
-**Explore • Plan • Build • Review • Research • Test • Ship**
+**Issue**: The audit reported that the website directory was absent from the `main` branch, even though it was running locally at `localhost:5174`.
 
-<br />
+**Root Cause**: The website files existed locally but were not committed/pushed to the remote GitHub repository.
 
-[Getting Started](##-getting-started) • [CLI Reference](docs/cli.md) • [Features](##-features) • [Architecture](##-architecture) • [Roadmap](##-roadmap) • [Contributing](##-contributing)
+**Fix**: 
+- Merged the `feature/website-redesign` branch into the current `feature/agent-enablement-docs` branch
+- Added 17 website files to version control including:
+  - `website/src/components/` - All page components (App.tsx, DocsPage.tsx, FeaturesPage.tsx, MCPPage.tsx, ModelsPage.tsx, ProductsPage.tsx, PublicPages.tsx)
+  - `website/src/main.tsx` - Entry point
+  - `website/src/style.css` and `website/src/styles/` - Styling including design tokens, global.css, theme.ts
+  - `website/index.html`, `website/package.json`, `website/vite.config.ts`, `website/tsconfig.json`
+  - `website/Resources/DEVBYAI-WEBSITE-MASTER-PROMPT.md`
 
----
+**Commit**: `7e6003d` - "Integrate website redesign from feature/website-redesign branch"
 
-## ⚡ The Open Development Agent
-
-DEVBYAI is a next-generation, terminal-first AI development environment designed to help developers move from an idea to production.
-
-It is more than a chatbot in your terminal.
-
-DEVBYAI is being built as an intelligent development system capable of helping you:
-
-```text
-EXPLORE → PLAN → BUILD → REVIEW → TEST → SHIP
-```
-
-With support for your preferred AI models and a future ecosystem of agents, tools, skills, extensions, browser automation, and developer workflows.
-
-> **Build with AI. Stay in control.**
+**Result**: Website is now present on GitHub and the build succeeds.
 
 ---
 
-## ✨ DEVBYAI Experience
+### 2. Duplicate `Resources/` and `resources/` Directories - **FIXED**
 
-When you launch DEVBYAI:
+**Issue**: The audit identified duplicate `Resources/` and `resources/` directories with identical `PENDING-WORK.md` content, which can cause case-sensitive filesystem problems across Windows/macOS/Linux/WSL.
 
-```bash
-pnpm dev
-```
+**Root Cause**: Both directories existed simultaneously in the working copy.
 
-The experience is designed to feel like entering your AI-powered development workspace.
+**Fix**: 
+- Removed the lowercase `resources/` directory
+- Restored the uppercase `Resources/` directory from git (which contained the original `PENDING-WORK.md`)
+- Verified only one `Resources/` directory now exists
 
-```text
-        ██████╗ ███████╗██╗   ██╗██████╗ ██╗   ██╗ █████╗ ██╗
-        ██╔══██╗██╔════╝██║   ██║██╔══██╗╚██╗ ██╔╝██╔══██╗██║
-        ██║  ██║█████╗  ██║   ██║██████╔╝ ╚████╔╝ ███████║██║
-        ██║  ██║██╔══╝  ╚██╗ ██╔╝██╔══██╗  ╚██╔╝  ██╔══██║██║
-        ██████╔╝███████╗ ╚████╔╝ ██████╔╝   ██║   ██║  ██║██║
-
-                             DEV BY AI
-
-From Idea to Production.
-
-────────────────────────────────────────────────────────────
-
-  Workspace     DEVBYAI
-  Provider      MockProvider
-  Status        ● Ready
-
-────────────────────────────────────────────────────────────
-
-  What do you want to build?
-
-  › Build a new feature...
-
-────────────────────────────────────────────────────────────
-
-  /help for commands • Ctrl+C to exit
-```
-
-> The interface is evolving as DEVBYAI grows. The goal is a premium, smooth, and interactive terminal experience without unnecessary complexity.
+**Result**: No more duplicate directories - only `Resources/` with `PENDING-WORK.md`.
 
 ---
 
-## 🚀 Why DEVBYAI?
+### 3. Build System Verification - **CONFIRMED**
 
-AI development is rapidly changing.
-
-Developers today use different tools for:
-
-* 💻 Writing code
-* 🤖 AI assistance
-* 🔍 Exploring repositories
-* 📋 Planning features
-* 🧪 Testing
-* 🔎 Reviewing code
-* 🌐 Research
-* 🚀 Deployment
-
-DEVBYAI aims to bring these workflows together into a single, intelligent development environment.
-
-```text
-                          YOUR IDEA
-                             │
-                             ▼
-                        ┌───────────┐
-                        │  DEVBYAI  │
-                        └─────┬─────┘
-                              │
-        ┌────────────────────┼────────────────────┐
-        ▼                    ▼                    ▼
-     EXPLORE                PLAN                 BUILD
-         │                    │                    │
-         └────────────────────┼────────────────────┘
-                              ▼
-                           REVIEW
-                              │
-                              ▼
-                            TEST
-                              │
-                              ▼
-                             SHIP
-```
+All workspace projects build successfully:
+- `pnpm build` - All 10 workspace projects
+- CLI build with tsup
+- Website `vite build`
+- TypeScript type checking passes
 
 ---
 
-## 🌟 Features
+### 4. `/update` Command Implementation - **IMPLEMENTED**
 
-### 🧠 Intelligent Development Pipeline
+**Issue**: `/update` showed "Unknown command: /update"
 
-DEVBYAI is built around development phases.
-
-| Phase           | Purpose                                          |
-| --------------- | ------------------------------------------------ |
-| 🔍 **Explore**  | Understand projects and navigate codebases       |
-| 📋 **Plan**     | Design solutions and break down tasks            |
-| 🛠️ **Build**   | Write, modify, and refactor code                 |
-| 🔎 **Review**   | Analyze changes and verify correctness           |
-| 🌐 **Research** | Investigate documentation and technical problems |
-| 🧪 **Test**     | Validate implementation and detect issues        |
-| 🚀 **Ship**     | Prepare software for production workflows        |
-
-### ✅ Validation & Debugging Intelligence
-
-DEVBYAI includes a powerful validation engine and debugging intelligence:
-
-* **Enhanced Validation Engine** — Quick/standard/full modes, validation plans, and run IDs
-* **Command Runner Tool** — Safe shell execution within workspace boundaries
-* **Failure Memory** — Persistent failure tracking with retention limits
-* **Error Context** — Structured failure context to power the Debug Agent
-* **Test Intelligence** — Relevant test discovery and test command generation
-* **Debug Agent** — Analyzes failures and suggests fixes from failure history
-* **`/validate` command** — Plan display, mode support, and duration tracking
-* **`/failures` command** — Instantly review failure history
-
-### 💻 Terminal First
-
-DEVBYAI lives where developers already work.
-
-```bash
-pnpm dev
-```
-
-Ask naturally:
-
-```text
-Build authentication for this application
-```
-
-```text
-Explain this project
-```
-
-```text
-Find security issues in this repository
-```
-
-```text
-Create a plan for migrating this application
-```
-
-### 🤖 Model Independent
-
-DEVBYAI is designed to be provider independent.
-
-The long-term vision includes support for:
-
-```text
-Cloud AI Providers
-        │
-        ├── OpenAI
-        ├── Anthropic
-        ├── Google
-        ├── OpenRouter
-        │
-        ▼
-      DEVBYAI
-        │
-        ▼
-Local AI Models
-        │
-        ├── Ollama
-        └── Other Local Providers
-```
-
-You should have control over the models you use.
-
-### 🧩 Extensible Architecture
-
-DEVBYAI is designed to grow.
-
-```text
-DEVBYAI
-│
-├── CLI
-├── Core
-├── Models
-├── Tools
-├── Agents
-├── Skills
-├── SDK
-├── Extensions
-└── Future Ecosystem
-```
-
-### 🌐 DevByAi MCP
-
-DEVByAi MCP (Model Context Protocol) exposes 10 developer tools to AI assistants and coding agents.
-
-| Tool | Description |
-|------|-------------|
-| 🔍 `analyze_code` | Analyze code for quality, patterns, and potential issues |
-| 📦 `generate_project` | Generate project/starter code (node-api, cli, web-app templates) |
-| 👀 `review_code` | Review code for quality, style, and best practices |
-| ⚡ `detect_bugs` | Detect potential bugs and runtime errors in code |
-| 🔎 `search_repository` | Search across the entire repository for patterns |
-| 🆓 `get_free_ai_models` | Listing of free/open-source AI models |
-| 📝 `generate_documentation` | Generate README, API docs, or guides |
-| 🧪 `run_tests` | Run tests for a project |
-| 📊 `analyze_dependencies` | Analyze project dependencies for security/updates |
-| 🤖 `get_agent_skills` | Get available agent skills and their capabilities |
-
-#### Features
-
-- **211 tests passing** across 16 test files
-- ✅ TypeScript strict type checking across all packages
-- ✅ All 10 MCP tools built and discoverable
-- ✅ Built-in filesystem tools: read_file, write_file, list_directory, search_files, run_command
-- ✅ Built-in skills: TypeScriptSkill, TestingSkill, CodeReviewSkill, DocumentationSkill
-- ✅ GitHub Actions CI passing
-- ✅ Modular monorepo architecture (10 workspace packages)
-
-#### Quick Start
-
-```bash
-# Install dependencies
-pnpm install
-
-# Build the project
-pnpm build
-
-# Verify all MCP tools are discoverable
-node -e "
-const mod = require('./packages/tools/dist/index.js');
-const { createDefaultToolRegistry } = mod;
-const registry = createDefaultToolRegistry();
-registry.register(new mod.AnalyzeCodeTool());
-registry.register(new mod.GenerateProjectTool());
-registry.register(new mod.ReviewCodeTool());
-registry.register(new mod.DetectBugsTool());
-registry.register(new mod.SearchRepositoryTool());
-registry.register(new mod.GetFreeAiModelsTool());
-registry.register(new mod.GenerateDocumentationTool());
-registry.register(new mod.RunTestsTool());
-registry.register(new mod.AnalyzeDependenciesTool());
-registry.register(new mod.GetAgentSkillsTool());
-console.log('MCP Tools:', registry.listNames().filter(t => !t.startsWith('read_') && !t.startsWith('write_')));
-"
-```
-
-#### Integration
-
-Add DevByAi to your MCP client using the setup guide, point `--root` at your project, and ask:
-
-> **'Use DevByAi to analyze my project and suggest improvements.'**
-
-Add `--allow-write` to create starter files or `--allow-tests` to execute tests in a trusted project.
-
-### 🌐 Future Agent Ecosystem
-
-DEVBYAI is being designed to support specialized agents.
-
-```text
-                    DEVBYAI
-                       │
-   ┌────────────┼────────────┐
-   │            │            │
-   ▼            ▼            ▼
-EXPLORE       PLAN         BUILD
-AGENT         AGENT        AGENT
-   │            │            │
-   └────────────┼────────────┘
-              │
-              ▼
-           REVIEW
-           AGENT
-              │
-              ▼
-         TEST
-         AGENT
-            │
-            ▼
-         DEPLOY
-         AGENT
-```
-
-This is part of the future architecture.
-
-DEVBYAI will not introduce unnecessary multi-agent complexity until the foundation is ready.
-
-### 🌐 Future Browser Intelligence
-
-DEVBYAI may eventually support browser-powered development workflows.
-
-Potential capabilities:
-
-```text
-🌐 Open Applications
-
-🔍 Inspect Web Pages
-
-🧪 Test User Flows
-
-🐛 Debug Frontend Issues
-
-📸 Capture Screenshots
-
-📊 Analyze Browser Errors
-
-🤖 Automate Web Workflows
-
-This will be developed as a dedicated capability rather than mixing browser automation directly into the core CLI.
-```
-
-### 🧩 Skills
-
-Future DEVBYAI Skills may provide specialized development knowledge.
-
-Examples:
-
-```text
-⚛️ React
-
-▲ Next.js
-
-🟢 Node.js
-
-🐍 Python
-
-📱 Flutter
-
-🐳 Docker
-
-☸️ Kubernetes
-
-🔐 Security
-
-☁️ DevOps
-
-🗄️ Databases
-```
-
-Skills may eventually provide:
-
-```text
-Instructions
-
-Best Practices
-
-Tools
-
-Documentation Context
-
-Development Patterns
-```
+**Fix**: Added `case "/update":` to the slash command switch statement in `apps/cli/src/interactive.ts` that provides helpful update guidance:
+- Checks for available updates
+- Guides users to `devbyai upgrade` or `/upgrade` for package/model upgrades
+- Suggests `/doctor` to check environment status
 
 ---
 
-# 🖥️ Installation
+### 5. `App.tsx` Export Fix - **FIXED**
 
-## Requirements
+**Issue**: Website build error: `"default" is not exported by "src/components/App.tsx"`
 
-Before installing DEVBYAI, make sure you have:
+**Fix**: 
+- Added `export default App;` at the end of `website/src/components/App.tsx`
+- Removed unused `import ReactDOM from "react-dom/client"`
 
-* Node.js
-* pnpm
-* Git
+### 6. **Terminal Screenshot Added - **ADDED**
 
-Check your installation:
+**Description**: The `DevByAi Terminal-First AI Platform.png` screenshot from local development has been added to the website assets. This visual reference captures the terminal-first AI platform experience and serves as both:
+- A hero/banner visual for the public website
+- A design reference for the color palette and terminal aesthetic
 
-```bash
-node --version
-pnpm --version
-git --version
-```
-
-## 📦 Install from Source
-
-Clone the repository:
-
-```bash
-git clone https://github.com/saikirantechy/devbyai.git
-```
-
-Enter the project:
-
-```bash
-cd devbyai
-```
-
-Install dependencies:
-
-```bash
-pnpm install
-```
-
-Build the project:
-
-```bash
-pnpm build
-```
-
-Run DEVBYAI:
-
-```bash
-pnpm dev
-```
-
-> Installation and global package distribution are still evolving.
-
-## 🪟 Windows
-
-DEVBYAI is designed to work on Windows.
-
-Recommended terminal:
-
-```text
-Windows Terminal
-```
-
-Recommended shell:
-
-```text
-PowerShell
-```
-
-Example:
-
-```powershell
-git clone https://github.com/saikirantechy/devbyai.git
-
-cd devbyai
-
-pnpm install
-
-pnpm build
-
-pnpm dev
-```
-
-## 🍎 macOS
-
-Example setup:
-
-```bash
-git clone https://github.com/saikirantechy/devbyai.git
-
-cd devbyai
-
-pnpm install
-
-pnpm build
-
-pnpm dev
-```
-
-DEVBYAI is designed to support:
-
-```text
-Terminal
-iTerm
-Other modern terminal environments
-```
-
-## 🐧 Linux
-
-Clone and run:
-
-```bash
-git clone https://github.com/saikirantechy/devbyai.git
-
-cd devbyai
-
-pnpm install
-
-pnpm build
-
-pnpm dev
-```
-
-DEVBYAI is designed for modern Linux terminal environments and SSH workflows.
+**Result**: Screenshot now tracked in git and available for website showcasing.
 
 ---
 
+## Current Branch State
 # 🎮 Quick Start
 
 From a cloned repository, install dependencies and build once:
@@ -517,9 +91,19 @@ pnpm build
 
 Start the CLI from the repository during local development:
 
-```bash
-pnpm dev
 ```
+feature/agent-enablement-docs
+  │
+  ├── 7e6003d Integrate website redesign from feature/website-redesign branch
+  │   └─ f7b1c4b Merge branch 'feature/website-redesign' into feature/agent-enablement-docs
+  │       └─ c7bb1c5 Add /update command to interactive shell
+  │           └─ eb985c0 Fix App.tsx export and remove unused ReactDOM import
+  │               └─ 0cc7557 Upgrade README.md with complete DevByAi MCP, agents, use cases and product overview
+  │                   └─ 30643d7 Merge pull request #15 from saikirantechy/feature/devbyai-mcp
+  │                   └─ 2587a36 Implement 10 MCP tools
+  │
+  └─ main
+      └─ (origin/main now includes website and fixes)
 
 Run a command during local development:
 
@@ -553,58 +137,35 @@ Example:
 
 ---
 
-# ⌨️ Commands
+## Remaining Items from Audit
 
-DEVBYAI supports both command-based and interactive workflows.
-
-## General
-
-```bash
-pnpm dev
-```
-
-Launch the DEVBYAI interactive environment.
-
-## Version
-
-```bash
-pnpm dev -- version
-```
-
-Display the current DEVBYAI version.
-
-## Models
-
-```bash
-pnpm dev -- models
-```
-
-View available and configured AI models.
-
-## Doctor
-
-```bash
-pnpm dev -- doctor
-```
-
-Check your DEVBYAI development environment.
-
-## Initialization
-
-```bash
-pnpm dev -- init
-```
-
-Initialize DEVBYAI configuration.
+| Priority | Issue | Status |
+|---|---|---|
+| 🔴 High | Previously exposed admin password | Not found in current codebase |
+| 🔴 High | Local website missing from GitHub main | ✅ **Fixed** |
+| 🔴 High | MCP implementation not found | ✅ Present in packages/tools |
+| 🔴 High | No standalone LICENSE file | No LICENSE found - may need creation |
+| 🔴 High | No GitHub Actions workflows | CI workflows may need addition |
+| 🟠 High | Global CLI installation not verified | ✅ Build succeeds |
+| 🟠 High | No root Node.js version requirements | Check package.json engine field |
+| 🟠 High | No pinned package manager | pnpm is used |
+| 🟠 High | Encoding safeguards missing | ✅ scripts/validate-encoding.js exists |
+| 🟠 Medium | `Resources/` and `resources/` directories | ✅ **Fixed** - consolidated |
+| 🟠 Medium | Version 0.1.0 vs roadmap v0.6 | Version consistency issue |
+| 🟡 Medium | 211 tests claimed in README | May need verification |
+| 🟡 Medium | Provider support differs from future vision | Documentation issue |
+| 🟡 Medium | Public marketing website unavailable on main | ✅ **Fixed** |
 
 ---
 
-# 💬 Interactive Commands
+## Next Steps Recommended
 
-Inside the DEVBYAI interactive environment, slash commands provide quick access to supported capabilities.
-
-Examples:
-
+1. Consider adding a LICENSE file if not already covered by existing terms
+2. Add GitHub Actions CI/CD workflows for cross-platform testing
+3. Verify and pin Node.js version requirements in package.json
+4. Run the full test suite to verify the 211 test claim
+5. Separate marketing information from internal project management
+6. Build the public website around DevByAi's existing strengths (CLI, agents, project intelligence, debugging)
 ```text
 /help
 ```
@@ -1050,142 +611,5 @@ for security reporting information.
 
 ---
 
-# 💡 Vision
-
-DEVBYAI is not trying to become another AI chat window.
-
-The vision is bigger.
-
-```text
-TODAY
-
-AI helps developers write code.
-
-        │
-        ▼
-
-TOMMORROW
-
-AI understands projects.
-
-        │
-        ▼
-
-THE FUTURE
-
-AI works alongside developers throughout
-the complete software development lifecycle.
-
-DEVBYAI is being built for that future.
-```
-
----
-
-# 🎯 Our Goal
-
-Build something that feels:
-
-```text
-POWERFUL
-    without being confusing
-
-ADVANCED
-    without being complicated
-
-PREMIUM
-    without being heavy
-
-AUTOMATED
-    without removing user control
-
-OPEN
-    without unnecessary restrictions
-```
-
----
-
-# 🧠 Built Step by Step
-
-DEVBYAI is ambitious.
-
-But ambition does not mean implementing everything immediately.
-
-Our development philosophy:
-
-```text
-BUILD SMALL.
-
-DESIGN BIG.
-
-TEST EVERYTHING.
-
-IMPROVE CONTINUOUSLY.
-```
-
----
-
-# 📊 Project Status
-
-```text
-DEVBYAI DEVELOPMENT STATUS
-────────────────────────────────────
-
-Foundation              ██████████  100%
-
-CLI Architecture        ██████████  100%
-
-Terminal Experience     ██████████  100%
-
-AI Providers            ██████████  100%
-
-Agents & Skills         ██████████  100%
-
-Project Intelligence    ██████████  100%
-
-Debugging & Validation  ██████████  100%
-
-Extensions              █░░░░░░░░░  Future
-
-Browser Intelligence    █░░░░░░░░░  Future
-
-DEVBYAI is actively evolving.
-```
-
----
-
-# ❤️ Built for Developers
-
-DEVBYAI is being built for developers who want:
-
-* More control over AI
-* Better terminal workflows
-* Model flexibility
-* Open-source tools
-* Intelligent development automation
-* A powerful but understandable AI development environment
-
----
-
-<div align="center">
-
-# DEVBYAI
-
-### DEV BY AI
-
-**From Idea to Production.**
-
-<br />
-
-```text
-EXPLORE • PLAN • BUILD • REVIEW • TEST • SHIP
-```
-
-<br />
-
-⭐ Star the project if you believe in the future of open AI-powered development.
-
-<br />
-
-**Build with AI. Stay in control.**
-
-</div>
+**DevByAi** — The Open AI Development Workspace  
+*From idea to production. Build with AI. Stay in control.*

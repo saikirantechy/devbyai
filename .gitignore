@@ -15,6 +15,9 @@ Thumbs.db
 # Test coverage
 coverage/
 
+# Packed npm tarballs
+*.tgz
+
 # Environment
 .env
 .env.local

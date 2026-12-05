@@ -1,0 +1,322 @@
+/* DEVByAi Design System - Global Styles */
+/* Based on designTokens.ts values */
+
+/* CSS Variables for design tokens */
+:root {
+  /* Colors */
+  --color-background: #0f0f23;
+  --color-background-light: #1a1a3e;
+  --color-surface: #f5f7fa;
+  --color-surface-light: #e4e8f0;
+  --color-card: #ffffff;
+  --color-card-hover: #f0f2f5;
+  --color-primary: #e94560;
+  --color-primary-dark: #ff6b6b;
+  --color-secondary: #764ba2;
+  --color-secondary-dark: #5a3275;
+  --color-neutral-dark: #0f0f23;
+  --color-neutral-medium: #1a1a3e;
+  --color-neutral-light: #f8f9fa;
+  --color-neutral-lighter: #f5f7fa;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #e0e0e0;
+  --color-text-muted: #6b6b6b;
+  --color-text-light: #b0b0b0;
+  --color-success: #4ade80;
+  --color-success-soft: #bbf7d0;
+  --color-error: #f87171;
+  --color-error-soft: #fecaca;
+  --color-warning: #f59e0b;
+  --color-warning-soft: #fef3c7;
+  --color-info: #63b3ed;
+  --color-info-soft: #bfdbfe;
+
+/* Typography */
+  --font-family: "'Inter', 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif";
+  --font-family-mono: "'Fira Code', 'Consolas', 'Monaco', monospace";
+
+  /* Font sizes */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --font-size-3xl: 3rem;
+  --font-size-4xl: 4rem;
+  --font-size-5xl: 6rem;
+
+/* Font weights */
+  --font-weight-thin: 100;
+  --font-weight-extralight: 200;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+
+/* Line heights */
+  --line-height-none: 1;
+  --line-height-tighter: 1.25;
+  --line-height-tight: 1.35;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+  --line-height-loose: 2;
+
+/* Letter spacing */
+  --letter-spacing-tighter: -0.05em;
+  --letter-spacing-tight: -0.025em;
+  --letter-spacing-normal: 0em;
+  --letter-spacing-wide: 0.025em;
+  --letter-spacing-wider: 0.05em;
+  --letter-spacing-widest: 0.1em;
+
+/* Border radius */
+  --border-radius-none: 0;
+  --border-radius-sm: 0.125rem;
+  --border-radius-md: 0.3rem;
+  --border-radius-lg: 0.5rem;
+  --border-radius-full: 9999px;
+
+/* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-xxlg: 0 25px 50px -10px rgba(0, 0, 0, 0.1), 0 0 20px -5px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.5);
+
+/* Transitions */
+  --transition-default: all 0.2s ease-in-out;
+  --transition-fast: all 0.15s ease-in-out;
+  --transition-slow: all 0.3s ease-in-out;
+
+/* Z-index */
+  --z-index-base: 0;
+  --z-index-header: 10;
+  --z-index-overlay: 100;
+  --z-index-modal: 1000;
+  --z-index-tooltip: 1100;
+
+/* Breakpoints */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+
+/* Opacity */
+  --opacity-0: 0;
+  --opacity-25: 0.25;
+  --opacity-50: 0.5;
+  --opacity-75: 0.75;
+  --opacity-100: 1;
+}
+
+/* Base styles */
+html {
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Link styles */
+a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-primary);
+}
+
+/* Button styles */
+button {
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+
+/* Card styles */
+.card {
+  background-color: var(--color-card);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-default);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+/* Container */
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-4);
+}
+
+/* Section */
+.section {
+  padding: var(--spacing-6) 0;
+}
+
+/* Heading styles */
+.h1 {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: var(--spacing-2);
+}
+
+.h2 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--spacing-2);
+}
+
+.h3 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--spacing-2);
+}
+
+.h4 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--spacing-1);
+}
+
+/* Utilities */
+.mb-1 { margin-bottom: var(--spacing-1); }
+.mb-2 { margin-bottom: var(--spacing-2); }
+.mb-3 { margin-bottom: var(--spacing-3); }
+.mb-4 { margin-bottom: var(--spacing-4); }
+.mb-6 { margin-bottom: var(--spacing-6); }
+
+.pt-1 { padding-top: var(--spacing-1); }
+.pt-2 { padding-top: var(--spacing-2); }
+.pt-3 { padding-top: var(--spacing-3); }
+.pt-4 { padding-top: var(--spacing-4); }
+.pt-6 { padding-top: var(--spacing-6); }
+
+.pb-1 { padding-bottom: var(--spacing-1); }
+.pb-2 { padding-bottom: var(--spacing-2); }
+.pb-3 { padding-bottom: var(--spacing-3); }
+.pb-4 { padding-bottom: var(--spacing-4); }
+.pb-6 { padding-bottom: var(--spacing-6); }
+
+.ms-1 { margin-left: var(--spacing-1); }
+.ms-2 { margin-left: var(--spacing-2); }
+.ms-3 { margin-left: var(--spacing-3); }
+.ms-4 { margin-left: var(--spacing-4); }
+.ms-6 { margin-left: var(--spacing-6); }
+
+/* Focus styles */
+*:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.skip-link:focus {
+  left: 0;
+  top: 0;
+  width: auto;
+  height: auto;
+  color: var(--color-text-primary);
+  background-color: var(--color-background);
+  padding: var(--spacing-2);
+  z-index: var(--z-index-header);
+}
+
+/* ==============================================================
+   Theme Toggle
+   ============================================================== */
+
+/* Theme toggle button */
+.theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1000;
+  background: transparent;
+  border: 1px solid var(--color-primary);
+  color: var(--color-text-primary);
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius-md);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theme-toggle:hover {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* Dark mode specific adjustments */
+.dark-mode .theme-toggle {
+  border-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-mode .theme-toggle:hover {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* Light mode specific adjustments */
+.light-mode .theme-toggle {
+  border-color: var(--color-primary-dark);
+  color: var(--color-primary-dark);
+}
+
+.light-mode .theme-toggle:hover {
+  background: var(--color-primary-dark);
+  color: #fff;
+}
+
+/* Reduce motion for theme transition */
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle {
+    transition: none;
+  }
+}
+EOF
