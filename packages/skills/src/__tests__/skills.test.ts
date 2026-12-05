@@ -11,6 +11,7 @@ import {
   SkillRegistry,
   TestingSkill,
   TypeScriptSkill,
+  UIUXSkill,
   createBuiltInSkillRegistry,
   resolveSkills,
 } from "../index.js";
@@ -43,13 +44,14 @@ describe("SkillRegistry", () => {
     expect(ids).toContain("testing");
     expect(ids).toContain("code-review");
     expect(ids).toContain("documentation");
+    expect(ids).toContain("ui-ux");
   });
 
   it("should list all skill metadata", () => {
     const registry = createBuiltInSkillRegistry();
     const metadata = registry.listMetadata();
 
-    expect(metadata.length).toBe(4);
+    expect(metadata.length).toBe(5);
     expect(metadata.some((m) => m.id === "typescript")).toBe(true);
     expect(metadata.some((m) => m.id === "testing")).toBe(true);
   });
@@ -125,6 +127,43 @@ describe("Built-in Skills", () => {
     it("should apply to TypeScript projects", () => {
       const skill = new DocumentationSkill();
       expect(skill.appliesTo("typescript")).toBe(true);
+    });
+  });
+
+  describe("UIUXSkill", () => {
+    it("uses professional design for unspecified requests", () => {
+      const skill = new UIUXSkill();
+      expect(skill.resolvePreset("Create a landing page")).toBe("professional");
+    });
+
+    it.each([
+      ["simple", "Create a simple page"],
+      ["professional", "Create a professional page"],
+      ["pro-dashboard", "Create a pro dashboard"],
+      ["premium", "Create a premium website"],
+      ["ultra", "Create an ultra landing page"],
+    ] as const)("selects the %s preset", (expected, request) => {
+      const skill = new UIUXSkill();
+      expect(skill.resolvePreset(request)).toBe(expected);
+    });
+
+    it("prefers dashboard styling for a professional dashboard", () => {
+      const skill = new UIUXSkill();
+      expect(skill.resolvePreset("Create a professional dashboard")).toBe("pro-dashboard");
+    });
+
+    it("includes accessibility rules in every preset", () => {
+      const skill = new UIUXSkill();
+      for (const preset of [
+        "simple",
+        "professional",
+        "pro-dashboard",
+        "premium",
+        "ultra",
+      ] as const) {
+        const instructions = skill.getInstructionsForPreset(preset);
+        expect(instructions.instructions.join(" ")).toContain("accessible");
+      }
     });
   });
 });

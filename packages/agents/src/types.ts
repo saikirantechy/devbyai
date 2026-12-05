@@ -27,7 +27,21 @@ export interface AgentContext {
   /** User's original request */
   request: string;
   /** Previous phase results */
-  previousResults: Array<{ phase: string; output: string }>;
+  previousResults: Array<{ phase: string; output: string; filesChanged?: string[] }>;
+  /** Model and workspace operations supplied by the orchestrator */
+  runtime?: AgentRuntime;
+}
+
+export interface AgentFile {
+  path: string;
+  content: string;
+}
+
+export interface AgentRuntime {
+  generate(systemPrompt: string, userPrompt: string): Promise<string>;
+  listFiles(): Promise<string[]>;
+  readFiles(paths: string[]): Promise<AgentFile[]>;
+  writeFiles(request: string, files: AgentFile[]): Promise<string[]>;
 }
 
 export interface AgentResult {
@@ -37,6 +51,8 @@ export interface AgentResult {
   success: boolean;
   /** Output from the agent */
   output: string;
+  /** Workspace-relative files written by this agent */
+  filesChanged?: string[];
   /** Suggested next phase or null */
   suggestedNext?: string;
 }
