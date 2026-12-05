@@ -4,6 +4,7 @@
  * Specialized agent for reviewing completed changes.
  */
 
+import { REVIEWER_PROMPT } from "../prompts.js";
 import type { Agent, AgentContext, AgentMetadata, AgentResult } from "../types.js";
 
 export const reviewerMetadata: AgentMetadata = {
@@ -18,22 +19,32 @@ export const reviewerMetadata: AgentMetadata = {
 export class ReviewerAgent implements Agent {
   readonly metadata = reviewerMetadata;
 
-  async execute(_context: AgentContext): Promise<AgentResult> {
-    const lines: string[] = [];
-    lines.push("Review complete.");
-    lines.push("");
-    lines.push("The Reviewer Agent analyzes:");
-    lines.push("  - Code changes");
-    lines.push("  - Potential errors");
-    lines.push("  - Missing imports");
-    lines.push("  - Inconsistent patterns");
-    lines.push("  - Suggested tests");
-    lines.push("  - Validation commands");
+  async execute(context: AgentContext): Promise<AgentResult> {
+    const runtime = context.runtime;
+    if (!runtime) {
+      throw new Error("Reviewer runtime is not configured.");
+    }
+
+    const changedFiles = context.previousResults.flatMap((result) => result.filesChanged ?? []);
+    const paths = changedFiles.length > 0 ? changedFiles : (await runtime.listFiles()).slice(0, 12);
+    const files = await runtime.readFiles(paths.slice(0, 12));
+    const review = await runtime.generate(
+      REVIEWER_PROMPT,
+      [
+        `User request: ${context.request}`,
+        "Files to review:",
+        files.map((file) => `--- ${file.path} ---\n${file.content}`).join("\n\n") ||
+          "(no file contents available)",
+      ].join("\n\n"),
+    );
+    if (!review.trim()) {
+      throw new Error("Reviewer returned an empty review.");
+    }
 
     return {
       agentId: this.metadata.id,
       success: true,
-      output: lines.join("\n"),
+      output: review.trim(),
     };
   }
 }

@@ -1121,16 +1121,19 @@ export class RunTestsTool implements Tool {
         packageJson = {};
       }
 
-      const command = filter
-        ? `${testCommand} --filter="${filter}"`
-        : testCommand;
+      const commandParts = splitCommandLine(testCommand);
+      const [executable, ...args] = commandParts;
+      if (!executable) {
+        return { success: false, output: "", error: "Test command cannot be empty" };
+      }
+      if (filter) args.push(filter);
 
       // Execute the test command
-      const { execSync } = await import("node:child_process");
+      const { execFileSync } = await import("node:child_process");
 
       let output: string;
       try {
-        output = execSync(command, {
+        output = execFileSync(executable, args, {
           cwd,
           encoding: "utf-8",
           timeout: 60000,
@@ -1141,12 +1144,51 @@ export class RunTestsTool implements Tool {
 
       return {
         success: true,
-        output: `Test command: ${command}\nWorking directory: ${cwd}\n\n${output}`,
+        output: `Test command: ${testCommand}${filter ? ` ${filter}` : ""}\nWorking directory: ${cwd}\n\n${output}`,
       };
     } catch (err) {
       return { success: false, output: "", error: String(err) };
     }
   }
+}
+
+function splitCommandLine(command: string): string[] {
+  const parts: string[] = [];
+  let part = "";
+  let quote: "'" | '"' | null = null;
+  let escaped = false;
+  let started = false;
+
+  for (const character of command) {
+    if (escaped) {
+      part += character;
+      escaped = false;
+      started = true;
+    } else if (character === "\\" && quote !== "'") {
+      escaped = true;
+      started = true;
+    } else if (quote) {
+      if (character === quote) quote = null;
+      else part += character;
+      started = true;
+    } else if (character === "'" || character === '"') {
+      quote = character;
+      started = true;
+    } else if (/\s/.test(character)) {
+      if (started) {
+        parts.push(part);
+        part = "";
+        started = false;
+      }
+    } else {
+      part += character;
+      started = true;
+    }
+  }
+
+  if (escaped || quote) throw new Error("Unterminated escape or quote in test command");
+  if (started) parts.push(part);
+  return parts;
 }
 
 // ---------------------------------------------------------------------------

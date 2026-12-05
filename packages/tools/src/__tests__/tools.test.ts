@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ListDirectoryTool,
   ReadFileTool,
+  RunTestsTool,
   SearchFilesTool,
   createDefaultToolRegistry,
 } from "../index.js";
@@ -83,5 +84,19 @@ describe("SearchFilesTool", () => {
     const result = await tool.execute({ pattern: "devbyai" });
     expect(result.success).toBe(true);
     expect(result.output).toContain("package.json");
+  });
+});
+
+describe("RunTestsTool", () => {
+  it("passes the filter as an argument without interpreting shell syntax", async () => {
+    const tool = new RunTestsTool();
+    const filter = "; process.exit(1)";
+    const result = await tool.execute({
+      testCommand: `node -e 'process.stdout.write(process.argv[1])'`,
+      filter,
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.output).toContain(filter);
   });
 });

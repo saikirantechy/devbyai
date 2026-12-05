@@ -4,6 +4,7 @@
  * Specialized agent for creating development plans.
  */
 
+import { PLANNER_PROMPT } from "../prompts.js";
 import type { Agent, AgentContext, AgentMetadata, AgentResult } from "../types.js";
 
 export const plannerMetadata: AgentMetadata = {
@@ -19,24 +20,27 @@ export class PlannerAgent implements Agent {
   readonly metadata = plannerMetadata;
 
   async execute(context: AgentContext): Promise<AgentResult> {
-    const { request } = context;
+    const runtime = context.runtime;
+    if (!runtime) {
+      throw new Error("Planner runtime is not configured.");
+    }
 
-    const lines: string[] = [];
-    lines.push("Implementation plan created.");
-    lines.push("");
-    lines.push(`Task: ${request}`);
-    lines.push("");
-    lines.push("The Planner Agent creates plans by:");
-    lines.push("  - Analyzing requirements");
-    lines.push("  - Identifying affected files");
-    lines.push("  - Breaking work into steps");
-    lines.push("  - Assessing risks");
-    lines.push("  - Estimating scope");
+    const plan = await runtime.generate(
+      PLANNER_PROMPT,
+      [
+        `User request: ${context.request}`,
+        "Previous phase findings:",
+        context.previousResults.map((result) => `[${result.phase}]\n${result.output}`).join("\n\n"),
+      ].join("\n\n"),
+    );
+    if (!plan.trim()) {
+      throw new Error("Planner returned an empty implementation plan.");
+    }
 
     return {
       agentId: this.metadata.id,
       success: true,
-      output: lines.join("\n"),
+      output: plan.trim(),
       suggestedNext: "builder",
     };
   }

@@ -508,7 +508,14 @@ DEVBYAI is designed for modern Linux terminal environments and SSH workflows.
 
 # 🎮 Quick Start
 
-Launch DEVBYAI:
+From a cloned repository, install dependencies and build once:
+
+```bash
+pnpm install
+pnpm build
+```
+
+Start the CLI from the repository during local development:
 
 ```bash
 pnpm dev
@@ -519,6 +526,10 @@ Run a command during local development:
 ```bash
 pnpm dev -- <command>
 ```
+
+To run `devbyai` from any folder, first link the CLI globally by following the
+[environment setup guide](resources/environment-setup.md). Cloning the repository
+does not install the global command.
 
 You can then begin interacting with DEVBYAI.
 
@@ -975,6 +986,51 @@ CONTRIBUTING.md
 ```
 
 before contributing.
+
+---
+
+# 📚 Developer Resources
+
+A dedicated [`resources/`](resources/) folder contains coding-focused guides for contributors who want to write code and add features.
+
+| Resource | Description |
+|----------|-------------|
+| [`coding-standards.md`](resources/coding-standards.md) | TypeScript/ESM conventions, Biome formatting, commit style |
+| [`api-reference.md`](resources/api-reference.md) | Quick reference for all `@devbyai/*` packages |
+| [`writing-tests.md`](resources/writing-tests.md) | Vitest test patterns for tools, agents, skills |
+| [`adding-a-tool.md`](resources/adding-a-tool.md) | Add a new filesystem/system tool |
+| [`adding-a-provider.md`](resources/adding-a-provider.md) | Add a new AI model provider |
+| [`adding-an-agent.md`](resources/adding-an-agent.md) | Add a new specialized agent |
+| [`adding-a-skill.md`](resources/adding-a-skill.md) | Add a new reusable skill |
+| [`adding-a-command.md`](resources/adding-a-command.md) | Add a new CLI command |
+| [`adding-a-hook.md`](resources/adding-a-hook.md) | Add a pipeline lifecycle hook |
+| [`adding-a-workflow.md`](resources/adding-a-workflow.md) | Add a phase workflow |
+| [`config-guide.md`](resources/config-guide.md) | Configuration system (`devbyai.json`) |
+| [`git-workflow.md`](resources/git-workflow.md) | Git workflow for forks, branches, and PRs |
+| [`pr-checklist.md`](resources/pr-checklist.md) | Pre-submission checklist |
+| [`control-tools-system.md`](resources/control-tools-system.md) | Control, register, and secure tools |
+| [`adding-user-models.md`](resources/adding-user-models.md) | Add custom AI models |
+| [`adding-user-providers.md`](resources/adding-user-providers.md) | Add custom AI providers |
+| [`advanced-features.md`](resources/advanced-features.md) | Hooks, workflows, skills, agents, CLI commands |
+| [`architecture/README.md`](resources/architecture/README.md) | AI coding platform architecture (12 guides) |
+| [`skills/README.md`](resources/skills/README.md) | UI/UX, Dev, Doc, Format, Security skills + installation guide |
+| [`skills/app-web-dev-skills.md`](resources/skills/app-web-dev-skills.md) | App, website, web app dev skills |
+| [`skills/agent-skills.md`](resources/skills/agent-skills.md) | Reusable agent skill bundles |
+| [`skills-system/README.md`](resources/skills-system/README.md) | Skills system technical design (14 sections) |
+| [`skills/code-review/README.md`](resources/skills/code-review/README.md) | Advanced code review skills with tool support |
+| [`skills/report-generator/README.md`](resources/skills/report-generator/README.md) | Report generator skills (audit, tests, coverage, deps, health) |
+
+### Recommended flow for new users
+
+1. Clone the repo: `git clone https://github.com/saikirantechy/devbyai.git`
+2. Follow [`resources/environment-setup.md`](resources/environment-setup.md) to install deps, build, and run `devbyai` globally.
+3. Fork & clone your fork (see [`resources/git-workflow.md`](resources/git-workflow.md)).
+4. Pick a coding guide above based on what you want to build.
+5. Write code + tests following [`resources/coding-standards.md`](resources/coding-standards.md).
+6. Run checks: `pnpm lint && pnpm typecheck && pnpm test`.
+7. Open a PR against `https://github.com/saikirantechy/devbyai.git` → `main`.
+
+All code contributions are licensed under the [MIT License](https://opensource.org/licenses/MIT).
 
 ---
 

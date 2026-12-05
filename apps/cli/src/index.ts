@@ -113,8 +113,13 @@ program.argument("[task]", "Task to execute (optional)").action(async (task?: st
     }
 
     // Initialize provider
-    const apiKey = getApiKey(providerId);
-    await provider.initialize({ apiKey, model: config.model });
+    const providerConfig = config.providers?.[providerId];
+    const apiKey = getApiKey(providerId) ?? providerConfig?.apiKey;
+    await provider.initialize({
+      ...providerConfig,
+      apiKey,
+      model: config.model && config.model !== "mock" ? config.model : providerConfig?.model,
+    });
 
     const providerName = provider.name;
     const isConfigured = provider.isConfigured ? provider.isConfigured() : true;
@@ -126,13 +131,16 @@ program.argument("[task]", "Task to execute (optional)").action(async (task?: st
     }
     console.log();
 
-    if (!isConfigured) {
+    if (providerId === "mock" || !isConfigured) {
       console.log(`    ${chalk.yellow("AI provider is not configured.")}`);
-      console.log(`    ${chalk.gray("Configure a provider to enable AI-powered task execution.")}`);
+      console.log(
+        `    ${chalk.gray("Select a real provider and configure its API key to execute tasks.")}`,
+      );
       console.log();
       console.log(`    ${chalk.gray("Try:")} ${chalk.white("devbyai models")}`);
       console.log();
-      process.exit(0);
+      process.exitCode = 1;
+      return;
     }
 
     // Create pipeline visualization
