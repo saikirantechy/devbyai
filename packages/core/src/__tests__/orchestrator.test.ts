@@ -1,71 +1,188 @@
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { getDefaultConfig } from "@devbyai/config";
-import { MockProvider } from "@devbyai/models";
+import type {
+  GenerateOptions,
+  ModelMessage,
+  ModelProvider,
+  ModelResponse,
+  ModelStreamChunk,
+} from "@devbyai/models";
 import { createDefaultToolRegistry } from "@devbyai/tools";
 import { describe, expect, it } from "vitest";
 import { Orchestrator } from "../orchestrator.js";
 
+class FixtureProvider implements ModelProvider {
+  readonly id: string;
+  readonly name = "Fixture Provider";
+
+  constructor(
+    private readonly builderResponse = pageResponse,
+    id = "fixture",
+  ) {
+    this.id = id;
+  }
+
+  async initialize(): Promise<void> {}
+
+  async listModels(): Promise<string[]> {
+    return ["fixture-model"];
+  }
+
+  getModel(): string {
+    return "fixture-model";
+  }
+
+  isConfigured(): boolean {
+    return true;
+  }
+
+  async generate(messages: ModelMessage[], _options?: GenerateOptions): Promise<ModelResponse> {
+    const systemPrompt = messages.find((message) => message.role === "system")?.content ?? "";
+    let content = "Review complete: no actionable issues found.";
+    if (systemPrompt.includes("Explorer")) content = "Workspace findings.";
+    if (systemPrompt.includes("Planner")) content = "1. Build the requested page.";
+    if (systemPrompt.includes("Builder")) content = this.builderResponse;
+
+    return { content, model: this.getModel(), provider: this.id };
+  }
+
+  async *stream(): AsyncIterable<ModelStreamChunk> {
+    yield { done: true };
+  }
+}
+
+const pageResponse = JSON.stringify({
+  summary: "Created the requested webpage.",
+  files: [
+    {
+      path: "index.html",
+      content: '<!doctype html><html lang="en"><title>N</title><body><h1>N</h1></body></html>',
+    },
+  ],
+});
+
 describe("Orchestrator", () => {
-  it("executes a task through the pipeline", async () => {
-    const provider = new MockProvider();
-    await provider.initialize({});
-    const tools = createDefaultToolRegistry();
-    const config = getDefaultConfig();
+  it("runs real agents and writes the generated webpage in the workspace", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      const config = getDefaultConfig();
+      const orchestrator = new Orchestrator({
+        config,
+        provider: new FixtureProvider(),
+        tools: createDefaultToolRegistry(),
+        cwd,
+      });
 
-    const orchestrator = new Orchestrator({
-      config,
-      provider,
-      tools,
-      cwd: process.cwd(),
-    });
+      const result = await orchestrator.execute("Create a simple web page for N");
 
-    const result = await orchestrator.execute("Build authentication");
-
-    expect(result.success).toBe(true);
-    expect(result.phases.length).toBeGreaterThan(0);
-    expect(result.totalDuration).toBeGreaterThanOrEqual(0);
-  });
-
-  it("all phases succeed with mock provider", async () => {
-    const provider = new MockProvider();
-    await provider.initialize({});
-    const tools = createDefaultToolRegistry();
-    const config = getDefaultConfig();
-
-    const orchestrator = new Orchestrator({
-      config,
-      provider,
-      tools,
-      cwd: process.cwd(),
-    });
-
-    const result = await orchestrator.execute("test task");
-
-    for (const phase of result.phases) {
-      expect(phase.success).toBe(true);
+      expect(result.success, result.phases.map((phase) => phase.output).join("\n")).toBe(true);
+      expect(result.phases.map((phase) => phase.phase)).toEqual([
+        "explore",
+        "plan",
+        "build",
+        "review",
+        "test",
+        "ship",
+      ]);
+      expect(result.phases.find((phase) => phase.phase === "build")?.filesChanged).toEqual([
+        "index.html",
+      ]);
+      const html = await readFile(path.join(cwd, "index.html"), "utf-8");
+      expect(html).toContain("<h1>N</h1>");
+      expect(result.phases.find((phase) => phase.phase === "test")?.output).toContain(
+        "No test runner was executed",
+      );
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
     }
   });
 
-  it("returns correct phase names", async () => {
-    const provider = new MockProvider();
-    await provider.initialize({});
-    const tools = createDefaultToolRegistry();
-    const config = getDefaultConfig();
+  it("stops when generated file paths escape the workspace", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    const provider = new FixtureProvider(
+      JSON.stringify({
+        summary: "Attempted unsafe path.",
+        files: [{ path: "../outside.html", content: "unsafe" }],
+      }),
+    );
+    try {
+      const orchestrator = new Orchestrator({
+        config: getDefaultConfig(),
+        provider,
+        tools: createDefaultToolRegistry(),
+        cwd,
+      });
+      const result = await orchestrator.execute("Create a simple web page");
 
-    const orchestrator = new Orchestrator({
-      config,
-      provider,
-      tools,
-      cwd: process.cwd(),
-    });
+      expect(result.success).toBe(false);
+      expect(result.phases.map((phase) => phase.phase)).toEqual(["explore", "plan", "build"]);
+      expect(result.phases[result.phases.length - 1]?.output).toContain("invalid segment");
+      expect(await readdir(cwd)).toEqual([]);
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
 
-    const result = await orchestrator.execute("test");
-    const phaseNames = result.phases.map((p) => p.phase);
+  it("fails safely when the Builder response is not a valid file plan", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      const orchestrator = new Orchestrator({
+        config: getDefaultConfig(),
+        provider: new FixtureProvider("not JSON"),
+        tools: createDefaultToolRegistry(),
+        cwd,
+      });
+      const result = await orchestrator.execute("Create a simple web page");
 
-    expect(phaseNames).toContain("explore");
-    expect(phaseNames).toContain("plan");
-    expect(phaseNames).toContain("build");
-    expect(phaseNames).toContain("review");
-    expect(phaseNames).toContain("test");
-    expect(phaseNames).toContain("ship");
+      expect(result.success).toBe(false);
+      expect(result.phases[result.phases.length - 1]?.output).toContain(
+        "did not contain a JSON file plan",
+      );
+      expect(await readdir(cwd)).toEqual([]);
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("honors denied file-write permission even for explicit create requests", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      const config = getDefaultConfig();
+      config.permissions = { ...config.permissions, write: "deny" };
+      const orchestrator = new Orchestrator({
+        config,
+        provider: new FixtureProvider(),
+        tools: createDefaultToolRegistry(),
+        cwd,
+      });
+      const result = await orchestrator.execute("Create a simple web page");
+
+      expect(result.success).toBe(false);
+      expect(result.phases[result.phases.length - 1]?.output).toContain("permissions.write: deny");
+      expect(await readdir(cwd)).toEqual([]);
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("does not claim mock-provider work succeeded", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      const config = getDefaultConfig();
+      const result = await new Orchestrator({
+        config,
+        provider: new FixtureProvider(pageResponse, "mock"),
+        tools: createDefaultToolRegistry(),
+        cwd,
+      }).execute("Create a simple web page");
+
+      expect(result.success).toBe(false);
+      expect(result.phases[0]?.output).toContain("MockProvider cannot perform real tasks");
+      expect(await readdir(cwd)).toEqual([]);
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
   });
 });
