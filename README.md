@@ -361,7 +361,14 @@ DEVBYAI is designed for modern Linux terminal environments and SSH workflows.
 
 # 🎮 Quick Start
 
-Launch DEVBYAI:
+From a cloned repository, install dependencies and build once:
+
+```bash
+pnpm install
+pnpm build
+```
+
+Start the CLI from the repository during local development:
 
 ```bash
 pnpm dev
@@ -372,6 +379,10 @@ Run a command during local development:
 ```bash
 pnpm dev -- <command>
 ```
+
+To run `devbyai` from any folder, first link the CLI globally by following the
+[environment setup guide](resources/environment-setup.md). Cloning the repository
+does not install the global command.
 
 You can then begin interacting with DEVBYAI.
 

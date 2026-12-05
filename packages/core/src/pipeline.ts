@@ -20,6 +20,7 @@ export interface PhaseResult {
   success: boolean;
   output: string;
   duration: number;
+  filesChanged?: string[];
 }
 
 export interface PhaseHandler {
@@ -73,6 +74,9 @@ export async function runPipeline(
     try {
       const result = await handler.execute({ ...context, results });
       results.push({ ...result, duration: Date.now() - start });
+      if (!result.success) {
+        context.shouldStop = true;
+      }
     } catch (err) {
       results.push({
         phase,

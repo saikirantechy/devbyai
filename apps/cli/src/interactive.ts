@@ -7,24 +7,23 @@
 
 import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import * as readline from "node:readline";
+import { fileURLToPath } from "node:url";
 import { createBuiltInAgentRegistry } from "@devbyai/agents";
 import { getApiKey, getConfig, loadConfig } from "@devbyai/config";
 import {
+  FailureMemory,
   SessionManager,
   TaskMemory,
   WorkflowRegistry,
   analyzeDebugWorkflows,
   analyzeErrors,
   buildContext,
-  buildErrorContext,
   createFileIndex,
   createValidationPlan,
   detectProjectProfile,
   discoverTests,
-  FailureMemory,
-  findRelevantTests,
   runValidation,
 } from "@devbyai/core";
 import { Orchestrator } from "@devbyai/core";
@@ -85,7 +84,7 @@ function handleHelp(): void {
   console.log(`      ${chalk.cyan("/history")}    ${chalk.gray("Show task history")}`);
   console.log();
 
-    console.log(`    ${chalk.bold.gray("DEBUGGING")}`);
+  console.log(`    ${chalk.bold.gray("DEBUGGING")}`);
   console.log(`      ${chalk.cyan("/validate")}   ${chalk.gray("Run validation checks")}`);
   console.log(`      ${chalk.cyan("/errors")}     ${chalk.gray("Analyze errors")}`);
   console.log(`      ${chalk.cyan("/failures")}   ${chalk.gray("View recent failure history")}`);
@@ -324,7 +323,10 @@ function handleHistory(options: InteractiveOptions): void {
 // /validate — Run validation checks
 // ---------------------------------------------------------------------------
 
-function handleValidate(options: InteractiveOptions, mode: "quick" | "standard" | "full" = "standard"): void {
+function handleValidate(
+  options: InteractiveOptions,
+  mode: "quick" | "standard" | "full" = "standard",
+): void {
   const profile = detectProjectProfile(options.cwd);
   const fileIndex = createFileIndex(options.cwd);
   const failureMemory = getFailureMemory(options.cwd);
@@ -340,7 +342,9 @@ function handleValidate(options: InteractiveOptions, mode: "quick" | "standard" 
   console.log();
   console.log(`    ${chalk.bold.white("PLAN")}`);
   for (const check of plan.checks) {
-    console.log(`      ${chalk.cyan(symbols.bullet)} ${chalk.white(check.name)} ${chalk.gray(`(${check.command})`)}`);
+    console.log(
+      `      ${chalk.cyan(symbols.bullet)} ${chalk.white(check.name)} ${chalk.gray(`(${check.command})`)}`,
+    );
   }
   console.log();
   console.log(`    ${chalk.gray("Running validation...")}`);
@@ -379,7 +383,16 @@ function handleValidate(options: InteractiveOptions, mode: "quick" | "standard" 
 
       // Record failure in memory
       failureMemory.record({
-        type: check.type === "test" ? "test" : check.type === "build" ? "build" : check.type === "typecheck" ? "typecheck" : check.type === "lint" ? "lint" : "unknown",
+        type:
+          check.type === "test"
+            ? "test"
+            : check.type === "build"
+              ? "build"
+              : check.type === "typecheck"
+                ? "typecheck"
+                : check.type === "lint"
+                  ? "lint"
+                  : "unknown",
         command: check.command,
         exitCode: check.exitCode,
         message: `${check.name} failed: ${check.analysis.totalErrors} error(s)`,
@@ -410,7 +423,9 @@ function handleValidate(options: InteractiveOptions, mode: "quick" | "standard" 
     console.log(`    ${status.success(chalk.bold("ALL CHECKS PASSED"))}`);
   } else {
     console.log(`    ${status.error(chalk.bold("VALIDATION FAILED"))}`);
-    console.log(`    ${chalk.gray("Run")} ${chalk.cyan("/debug")} ${chalk.gray("to investigate.")}`);
+    console.log(
+      `    ${chalk.gray("Run")} ${chalk.cyan("/debug")} ${chalk.gray("to investigate.")}`,
+    );
   }
   console.log();
 }
@@ -479,7 +494,9 @@ function handleFailures(options: InteractiveOptions): void {
   const failures = failureMemory.getRecent(10);
 
   if (failures.length === 0) {
-    console.log(`    ${chalk.green(symbols.success)} ${chalk.white("No recent failures recorded.")}`);
+    console.log(
+      `    ${chalk.green(symbols.success)} ${chalk.white("No recent failures recorded.")}`,
+    );
     console.log();
     return;
   }
@@ -493,16 +510,22 @@ function handleFailures(options: InteractiveOptions): void {
   }
 
   for (const [type, typeFailures] of byType) {
-    console.log(`    ${chalk.bold.white(type.toUpperCase())} ${chalk.gray(`(${typeFailures.length})`)}`);
+    console.log(
+      `    ${chalk.bold.white(type.toUpperCase())} ${chalk.gray(`(${typeFailures.length})`)}`,
+    );
     for (const f of typeFailures.slice(0, 3)) {
       const time = new Date(f.timestamp).toLocaleTimeString();
       console.log(`      ${chalk.red(symbols.error)} ${chalk.white(f.message.slice(0, 60))}`);
-      console.log(`        ${chalk.gray("Time:")} ${chalk.white(time)}  ${chalk.gray("ID:")} ${chalk.white(f.id)}`);
+      console.log(
+        `        ${chalk.gray("Time:")} ${chalk.white(time)}  ${chalk.gray("ID:")} ${chalk.white(f.id)}`,
+      );
       if (f.command) {
         console.log(`        ${chalk.gray("Command:")} ${chalk.cyan(f.command)}`);
       }
       if (f.failedFiles.length > 0) {
-        console.log(`        ${chalk.gray("Files:")} ${chalk.white(f.failedFiles.slice(0, 3).join(", "))}`);
+        console.log(
+          `        ${chalk.gray("Files:")} ${chalk.white(f.failedFiles.slice(0, 3).join(", "))}`,
+        );
       }
     }
     if (typeFailures.length > 3) {
@@ -511,12 +534,16 @@ function handleFailures(options: InteractiveOptions): void {
     console.log();
   }
 
-  console.log(`    ${chalk.gray("Total failures recorded:")} ${chalk.white(String(failureMemory.count()))}`);
+  console.log(
+    `    ${chalk.gray("Total failures recorded:")} ${chalk.white(String(failureMemory.count()))}`,
+  );
   console.log();
 
   const affectedFiles = failureMemory.getAffectedFiles();
   if (affectedFiles.length > 0) {
-    console.log(`    ${chalk.gray("Affected files:")} ${chalk.white(String(affectedFiles.length))}`);
+    console.log(
+      `    ${chalk.gray("Affected files:")} ${chalk.white(String(affectedFiles.length))}`,
+    );
     console.log();
   }
 }
@@ -903,17 +930,30 @@ const SLASH_CATEGORIES: SlashCategory[] = [
     name: "DEBUGGING",
     icon: "🐛",
     commands: [
-      { id: "/validate", label: "/validate [mode]", desc: "Run validation checks (quick / standard / full)", example: "/validate quick" },
+      {
+        id: "/validate",
+        label: "/validate [mode]",
+        desc: "Run validation checks (quick / standard / full)",
+        example: "/validate quick",
+      },
       { id: "/errors", label: "/errors", desc: "Analyze recent errors grouped by category" },
       { id: "/failures", label: "/failures", desc: "View recent failure history & affected files" },
-      { id: "/debug", label: "/debug", desc: "Full debug analysis: health score, fixes & workflows" },
+      {
+        id: "/debug",
+        label: "/debug",
+        desc: "Full debug analysis: health score, fixes & workflows",
+      },
     ],
   },
   {
     name: "WORKSPACE",
     icon: "📁",
     commands: [
-      { id: "/workspace", label: "/workspace", desc: "Show workspace name, location & detected features" },
+      {
+        id: "/workspace",
+        label: "/workspace",
+        desc: "Show workspace name, location & detected features",
+      },
       { id: "/status", label: "/status", desc: "Show version, provider, model & session status" },
       { id: "/pipeline", label: "/pipeline", desc: "Show the development pipeline phases" },
     ],
@@ -922,7 +962,11 @@ const SLASH_CATEGORIES: SlashCategory[] = [
     name: "AGENTS & SKILLS",
     icon: "🤖",
     commands: [
-      { id: "/agents", label: "/agents", desc: "List all available built-in agents & capabilities" },
+      {
+        id: "/agents",
+        label: "/agents",
+        desc: "List all available built-in agents & capabilities",
+      },
       { id: "/skills", label: "/skills", desc: "List active skills for current project type" },
       { id: "/workflows", label: "/workflows", desc: "List available phase workflows" },
     ],
@@ -942,7 +986,11 @@ const SLASH_CATEGORIES: SlashCategory[] = [
       { id: "/clear", label: "/clear", desc: "Clear the terminal screen" },
       { id: "/help", label: "/help", desc: "Show all available commands" },
       { id: "/exit", label: "/exit", desc: "Exit DEVBYAI interactive mode" },
-      { id: "/update", label: "/update", desc: "Update DEVBYAI to latest version (pull, install, build)" },
+      {
+        id: "/update",
+        label: "/update",
+        desc: "Update DEVBYAI to latest version (pull, install, build)",
+      },
     ],
   },
 ];
@@ -975,9 +1023,7 @@ function handleSlashPalette(): void {
       const label = padRight(cmd.label, labelWidth);
       const desc = padRight(cmd.desc, descWidth);
       const example = cmd.example ? `  ${chalk.gray("e.g. " + cmd.example)}` : "";
-      console.log(
-        `  │ ${chalk.cyan.bold(label)} │ ${chalk.white(desc)}│${example}`,
-      );
+      console.log(`  │ ${chalk.cyan.bold(label)} │ ${chalk.white(desc)}│${example}`);
     }
 
     console.log(`  └${"─".repeat(labelWidth)}┴${"─".repeat(descWidth)}┘`);
@@ -989,11 +1035,15 @@ function handleSlashPalette(): void {
   console.log(
     `  │ ${chalk.cyan.bold(padRight("type any task", labelWidth))} │ ${chalk.white(padRight("Execute a natural language development task", descWidth))}│`,
   );
-  console.log(`  │ ${chalk.gray(padRight("", labelWidth))} │ ${chalk.gray(padRight('Example: "Explain this project"', descWidth))}│`);
+  console.log(
+    `  │ ${chalk.gray(padRight("", labelWidth))} │ ${chalk.gray(padRight('Example: "Explain this project"', descWidth))}│`,
+  );
   console.log(`  └${"─".repeat(labelWidth)}┴${"─".repeat(descWidth)}┘`);
   console.log();
 
-  console.log(`  ${chalk.gray("Type")} ${chalk.cyan("/help")} ${chalk.gray("for the full reference, or")} ${chalk.cyan("/")} ${chalk.gray("to reopen this palette.")}`);
+  console.log(
+    `  ${chalk.gray("Type")} ${chalk.cyan("/help")} ${chalk.gray("for the full reference, or")} ${chalk.cyan("/")} ${chalk.gray("to reopen this palette.")}`,
+  );
   console.log();
 }
 
@@ -1001,8 +1051,58 @@ function handleSlashPalette(): void {
 // /update — Update DEVBYAI (advanced users)
 // ---------------------------------------------------------------------------
 
+function findDevByAiRoot(): string | undefined {
+  let directory = dirname(fileURLToPath(import.meta.url));
+
+  while (true) {
+    if (
+      existsSync(resolve(directory, "pnpm-workspace.yaml")) &&
+      existsSync(resolve(directory, "apps/cli/package.json"))
+    ) {
+      return directory;
+    }
+
+    const parent = resolve(directory, "..");
+    if (parent === directory) {
+      return undefined;
+    }
+    directory = parent;
+  }
+}
+
 function handleUpdate(): void {
-  const { execSync } = require("node:child_process");
+  const repoRoot = findDevByAiRoot();
+  if (!repoRoot) {
+    console.log();
+    console.log(
+      `  ${chalk.red(symbols.error)} ${chalk.gray("Cannot update: the DevByAI source checkout could not be located.")}`,
+    );
+    console.log();
+    return;
+  }
+
+  try {
+    const gitRoot = resolve(
+      execSync("git rev-parse --show-toplevel", {
+        cwd: repoRoot,
+        encoding: "utf-8",
+        timeout: 5000,
+      }).trim(),
+    );
+    const rootsMatch =
+      process.platform === "win32"
+        ? gitRoot.toLowerCase() === repoRoot.toLowerCase()
+        : gitRoot === repoRoot;
+    if (!rootsMatch) {
+      throw new Error("DevByAI is not the Git repository root.");
+    }
+  } catch (error) {
+    const details = error instanceof Error ? error.message : String(error);
+    console.log();
+    console.log(`  ${chalk.red(symbols.error)} ${chalk.gray(`Cannot update: ${details}`)}`);
+    console.log();
+    return;
+  }
 
   console.log();
   console.log(sectionHeader("UPDATE DEVBYAI"));
@@ -1014,13 +1114,16 @@ function handleUpdate(): void {
   console.log(`  ${chalk.cyan("▶")} ${chalk.bold.white("Pulling latest changes...")}`);
   try {
     const result = execSync("git pull", {
+      cwd: repoRoot,
       encoding: "utf-8",
       timeout: 60000,
     });
     console.log(`    ${chalk.gray(result.trim().split("\n").pop() || "done")}`);
     updated = true;
   } catch (err) {
-    console.log(`    ${chalk.yellow(symbols.warning)} ${chalk.gray("Git pull failed — you may need to merge manually.")}`);
+    console.log(
+      `    ${chalk.yellow(symbols.warning)} ${chalk.gray("Git pull failed — you may need to merge manually.")}`,
+    );
   }
   console.log();
 
@@ -1028,6 +1131,7 @@ function handleUpdate(): void {
   console.log(`  ${chalk.cyan("▶")} ${chalk.bold.white("Installing dependencies...")}`);
   try {
     execSync("pnpm install", {
+      cwd: repoRoot,
       encoding: "utf-8",
       timeout: 120000,
     });
@@ -1042,6 +1146,7 @@ function handleUpdate(): void {
   console.log(`  ${chalk.cyan("▶")} ${chalk.bold.white("Building packages...")}`);
   try {
     execSync("pnpm build", {
+      cwd: repoRoot,
       encoding: "utf-8",
       timeout: 120000,
     });
@@ -1053,10 +1158,14 @@ function handleUpdate(): void {
   console.log();
 
   if (updated) {
-    console.log(`  ${chalk.green(symbols.success)} ${chalk.bold.white("DEVBYAI updated successfully.")}`);
+    console.log(
+      `  ${chalk.green(symbols.success)} ${chalk.bold.white("DEVBYAI updated successfully.")}`,
+    );
     console.log(`  ${chalk.gray("Restart DEVBYAI to use the latest version.")}`);
   } else {
-    console.log(`  ${chalk.yellow(symbols.warning)} ${chalk.bold.white("No changes were applied.")}`);
+    console.log(
+      `  ${chalk.yellow(symbols.warning)} ${chalk.bold.white("No changes were applied.")}`,
+    );
   }
   console.log();
 }
@@ -1082,12 +1191,17 @@ async function executeTask(task: string, options: InteractiveOptions): Promise<v
   }
 
   // Initialize provider
-  const apiKey = getApiKey(providerId);
-  await provider.initialize({ apiKey, model: config.model });
+  const providerConfig = config.providers?.[providerId];
+  const apiKey = getApiKey(providerId) ?? providerConfig?.apiKey;
+  await provider.initialize({
+    ...providerConfig,
+    apiKey,
+    model: config.model && config.model !== "mock" ? config.model : providerConfig?.model,
+  });
 
   const isConfigured = provider.isConfigured ? provider.isConfigured() : true;
 
-  if (!isConfigured) {
+  if (providerId === "mock" || !isConfigured) {
     console.log();
     console.log(`  ${chalk.yellow("AI provider is not configured.")}`);
     console.log(`  ${chalk.gray("You can still explore DEVBYAI commands and workspace tools.")}`);
@@ -1295,9 +1409,10 @@ export async function startInteractive(options: InteractiveOptions): Promise<voi
           break;
         case "/validate": {
           const modeArg = trimmed.split(" ")[1]?.toLowerCase();
-          const validateMode = (modeArg === "quick" || modeArg === "full" || modeArg === "standard")
-            ? modeArg
-            : "standard";
+          const validateMode =
+            modeArg === "quick" || modeArg === "full" || modeArg === "standard"
+              ? modeArg
+              : "standard";
           handleValidate(options, validateMode);
           break;
         }

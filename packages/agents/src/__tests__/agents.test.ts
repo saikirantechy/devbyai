@@ -76,6 +76,28 @@ describe("Built-in Agents", () => {
     cwd: "/test/project",
     request: "Explain this project",
     previousResults: [],
+    runtime: {
+      async generate(systemPrompt) {
+        if (systemPrompt.includes("Explorer")) return "Workspace exploration findings.";
+        if (systemPrompt.includes("Planner")) return "Implementation plan: explain the project.";
+        if (systemPrompt.includes("Builder")) {
+          return JSON.stringify({
+            summary: "Implementation ready",
+            files: [{ path: "README.md", content: "# Project\n" }],
+          });
+        }
+        return "Review complete: no actionable issues found.";
+      },
+      async listFiles() {
+        return [];
+      },
+      async readFiles() {
+        return [];
+      },
+      async writeFiles(_request, files) {
+        return files.map((file) => file.path);
+      },
+    },
   };
 
   describe("ExplorerAgent", () => {
@@ -92,7 +114,7 @@ describe("Built-in Agents", () => {
 
       expect(result.success).toBe(true);
       expect(result.agentId).toBe("explorer");
-      expect(result.output).toContain("Workspace exploration");
+      expect(result.output).toContain("Workspace exploration findings.");
       expect(result.suggestedNext).toBe("planner");
     });
   });
@@ -110,7 +132,7 @@ describe("Built-in Agents", () => {
 
       expect(result.success).toBe(true);
       expect(result.agentId).toBe("planner");
-      expect(result.output).toContain("Implementation plan");
+      expect(result.output).toContain("Implementation plan:");
       expect(result.suggestedNext).toBe("builder");
     });
   });
