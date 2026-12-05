@@ -1438,6 +1438,8 @@ export async function startInteractive(options: InteractiveOptions): Promise<voi
           break;
         case "/update":
           handleUpdate();
+          console.log("  Use `devbyai upgrade` or `/upgrade` for package/model upgrades.");
+          console.log("  Use `devbyai doctor` to check environment status.");
           break;
         case "/exit":
           console.log();
