@@ -1,5 +1,5 @@
 {
-  "name": "@devbyai/cli",
+  "name": "devbyai",
   "version": "0.1.0",
   "description": "DEVBYAI — AI Development Orchestrator CLI",
   "type": "module",
@@ -8,13 +8,32 @@
     "devbyai": "./dist/index.js"
   },
   "files": ["dist"],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": ["ai", "agent", "cli", "developer-tools", "coding-assistant"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saikirantechy/devbyai.git",
+    "directory": "apps/cli"
+  },
+  "homepage": "https://github.com/saikirantechy/devbyai#readme",
+  "bugs": {
+    "url": "https://github.com/saikirantechy/devbyai/issues"
+  },
   "scripts": {
-    "build": "tsup src/index.ts --format esm --clean",
+    "build": "tsup",
     "dev": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "clean": "node ../../scripts/clean.mjs"
+    "clean": "node ../../scripts/clean.mjs",
+    "prepack": "pnpm run build"
   },
   "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^12.1.0",
+    "openai": "^4.73.0"
+  },
+  "devDependencies": {
     "@devbyai/agents": "workspace:*",
     "@devbyai/config": "workspace:*",
     "@devbyai/core": "workspace:*",
@@ -22,10 +41,6 @@
     "@devbyai/skills": "workspace:*",
     "@devbyai/tools": "workspace:*",
     "@devbyai/ui": "workspace:*",
-    "chalk": "^4.1.2",
-    "commander": "^12.1.0"
-  },
-  "devDependencies": {
     "tsup": "catalog:",
     "typescript": "catalog:"
   }

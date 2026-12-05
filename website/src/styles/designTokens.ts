@@ -8,47 +8,59 @@
    Color Tokens
    ============================================================== */
 
-/* Primary color palette - Deep charcoal with electric accents */
 export const colors = {
-  /* Background colors */
-  background: "#0f0f23",
-  backgroundLight: "#1a1a3e",
-  surface: "#f5f7fa",
-  surfaceLight: "#e4e8f0",
-  card: "#ffffff",
-  cardHover: "#f0f2f5",
+  /* Background colors - matching master prompt palette */
+  /* Primary palette: Electric Blue, Violet, Cyan, Emerald, Pink, Amber */
+  background: "#080B12",        /* Dark Background - master prompt */
+  backgroundLight: "#111827",   /* Dark Surface - master prompt */
+  surface: "#F8FAFC",           /* Light Background - master prompt */
+  surfaceLight: "#F1F5F9",
+  card: "#FFFFFF",
+  cardHover: "#F8FAFC",
 
-  /* Primary accent colors */
-  primary: "#e94560",       /* Electric red/coral */
-  primaryDark: "#ff6b6b",  /* Primary hover/active */
-  primaryGradientStart: "#e94560",
-  primaryGradientEnd: "#ff6b6b",
+  /* Primary accent colors - master prompt palette */
+  primary: "#6366F1",           /* Primary - Indigo/Violet */
+  primaryDark: "#8B5CF6",       /* Primary dark - Violet */
+  primaryGradientStart: "#6366F1",
+  primaryGradientEnd: "#8B5CF6",
 
-  /* Secondary accent colors */
-  secondary: "#764ba2",     /* Purple accent */
-  secondaryDark: "#5a3275",
+  /* Secondary accent colors - master prompt palette */
+  secondary: "#2563EB",         /* Electric Blue */
+  secondaryDark: "#1D4ED8",
+
+  /* Accent colors - master prompt palette */
+  cyan: "#22D3EE",              /* Cyan */
+  cyanLight: "#67E8F9",
+  emerald: "#10B981",           /* Emerald */
+  emeraldLight: "#D1FAE5",
+  pink: "#EC4899",              /* Pink */
+  pinkLight: "#FEC8D8",
+  amber: "#F59E0B",             /* Amber */
+  amberLight: "#FEF3C7",
 
   /* Neutral colors */
-  neutralDark: "#0f0f23",
-  neutralMedium: "#1a1a3e",
-  neutralLight: "#f8f9fa",
-  neutralLighter: "#f5f7fa",
-  textPrimary: "#ffffff",
-  textSecondary: "#e0e0e0",
-  textMuted: "#6b6b6b",
-  textLight: "#b0b0b0",
+  neutralDark: "#0F172A",       /* Primary Dark Text - master prompt */
+  neutralMedium: "#1E293B",
+  neutralLight: "#F8FAFC",      /* Primary Light Text - master prompt */
+  neutralLighter: "#F1F5F9",
+  textPrimary: "#0F172A",       /* Primary Dark Text - master prompt */
+  textSecondary: "#64748B",     /* Muted Text - master prompt */
+  textLight: "#94A3B8",
+  textMuted: "#94A3B8",
 
   /* Status colors */
-  success: "#4ade80",
-  successSoft: "#bbf7d0",
-  error: "#f87171",
-  errorSoft: "#fecaca",
-  warning: "#f59e0b",
-  warningSoft: "#fef3c7",
+  success: "#10B981",           /* Emerald */
+  successSoft: "#D1FAE5",
+  error: "#F87171",
+  errorSoft: "#FECACA",
+  warning: "#F59E0B",           /* Amber */
+  warningSoft: "#FEF3C7",
+  info: "#6366F1",              /* Primary */
+  infoSoft: "#A5F3FC",
 
   /* Info colors */
-  info: "#63b3ed",
-  infoSoft: "#bfdbfe",
+  cyan: "#22D3EE",
+  cyanSoft: "#ECFEFF",
 }
 
 /* ==============================================================
@@ -56,8 +68,8 @@ export const colors = {
    ============================================================== */
 
 export const typography = {
-  fontFamily: "'Inter', 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif",
-  fontFamilyMonospace: "'Fira Code', 'Consolas', 'Monaco', monospace",
+  fontFamily: "'Space Grotesk', 'Inter', 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif",
+  fontFamilyMonospace: "'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace",
 
   /* Font sizes */
   fontSize: {
@@ -70,6 +82,7 @@ export const typography = {
     "3xl": "3rem",    /* 48px */
     "4xl": "4rem",    /* 64px */
     "5xl": "6rem",    /* 96px */
+    "6xl": "8rem",    /* 128px */
   },
 
   /* Font weights */
@@ -125,6 +138,7 @@ export const spacing = {
   16: "4rem",     /* 64px */
   20: "5rem",     /* 80px */
   24: "6rem",     /* 96px */
+  32: "8rem",     /* 128px */
 }
 
 /* ==============================================================
@@ -150,9 +164,10 @@ export const shadows = {
   lg: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
   xl: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
   xxlg: "0 25px 50px -10px rgba(0, 0, 0, 0.1), 0 0 20px -5px rgba(0, 0, 0, 0.05)",
+  /* Glass shadows */
+  glass: "0 4px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+  inner: "inset 0 2px 4px rgba(0, 0, 0, 0.1)",
 }
-
-export const shadowCard = "0 4px 20px rgba(0, 0, 0, 0.5)"
 
 /* ==============================================================
    Animation Tokens
@@ -198,6 +213,7 @@ export const breakpoints = {
   lg: "1024px",  /* >=1024px */
   xl: "1280px",  /* >=1280px */
   "2xl": "1536px", /* >=1536px */
+  "3xl": "1920px",
 }
 
 /* ==============================================================

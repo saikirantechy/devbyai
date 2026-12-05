@@ -1,5 +1,5 @@
 {
-  "name": "devbyai",
+  "name": "devbyai-monorepo",
   "private": true,
   "version": "0.1.0",
   "description": "DEVBYAI — A free and open-source AI-powered development agent for your terminal.",
@@ -16,7 +16,8 @@
     "test:watch": "vitest",
     "clean": "pnpm -r run clean",
     "doctor": "node apps/cli/dist/index.js doctor",
-    "start": "node apps/cli/dist/index.js"
+    "start": "node apps/cli/dist/index.js",
+    "verify:install": "node scripts/verify-install.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
