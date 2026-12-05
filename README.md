@@ -13,10 +13,13 @@
 
 | | | |
 |---|---|---|
-| <a href="https://github.com/saikirantechy/devbyai"><img src="https://img.shields.io/badge/GitHub-🟢%20Repository-181717.svg?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository"></a> | <a href="http://localhost:5175/"><img src="https://img.shields.io/badge/Website-🟢%20Live-181717.svg?style=for-the-badge" alt="Website Live"></a> | <a href="https://github.com/saikirantechy/devbyai/issues"><img src="https://img.shields.io/badge/Issues-🟢%20Report-181717.svg?style=for-the-badge" alt="Report Issues"></a> |
+| <a href="https://github.com/saikirantechy/devbyai"><img src="https://img.shields.io/badge/GitHub-🟢%20Repository-181717.svg?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository"></a> | | |
+| <a href="http://localhost:5175/"><img src="https://img.shields.io/badge/Website-🟢%20Live-181717.svg?style=for-the-badge" alt="Website Live"></a> | | |
+| <a href="https://github.com/saikirantechy/devbyai/issues"><img src="https://img.shields.io/badge/Issues-🟢%20Report-181717.svg?style=for-the-badge" alt="Report Issues"></a> | | |
+
 </div>
 
----
+--- 
 
 ## 🚀 DevByAi
 
@@ -30,15 +33,26 @@
 
 Premium open-source AI developer platform for the next generation of software development.
 
-<div align="center">
+### 📊 Quick Stats (Vertical Layout)
 
-| | | |
-|---|---|---|
-| **GitHub Stars** | <a href="https://github.com/saikirantechy/devbyai/stargazers"><img src="https://img.shields.io/github/stars/saikirantechy/devbyai?style=social" alt="Stars"></a> | |
-| **GitHub Forks** | <a href="https://github.com/saikirantechy/devbyai/fork"><img src="https://img.shields.io/github/forks/saikirantechy/devbyai?style=social" alt="Forks"></a> | |
-| **GitHub Watchers** | <a href="https://github.com/saikirantechy/devbyai/watchers"><img src="https://img.shields.io/github/watchers/saikirantechy/devbyai?style=social" alt="Watchers"></a> | |
+| Metric | Value |
+|--------|-------|
+| **License** | ISC |
+| **Tests** | 211 Passing |
+| **Build** | Passing |
+| **Version** | 0.1.0 |
+| **Platform** | Windows \| macOS \| Linux \| WSL |
+| **SEO** | Optimized |
+| **AEO** | Ready |
+| **GEO** | Targeted |
 
-</div>
+### 📈 GitHub Presence (Vertical Layout)
+
+| Metric | Badge |
+|--------|-------|
+| **Stars** | <a href="https://github.com/saikirantechy/devbyai/stargazers"><img src="https://img.shields.io/github/stars/saikirantechy/devbyai?style=social" alt="Stars"></a> |
+| **Forks** | <a href="https://github.com/saikirantechy/devbyai/fork"><img src="https://img.shields.io/github/forks/saikirantechy/devbyai?style=social" alt="Forks"></a> |
+| **Watchers** | <a href="https://github.com/saikirantechy/devbyai/watchers"><img src="https://img.shields.io/github/watchers/saikirantechy/devbyai?style=social" alt="Watchers"></a> |
 
 ---
 
@@ -668,11 +682,26 @@ for security reporting information.
 
 <div align="center">
 
-| | | |
-|---|---|---|
-| **GitHub Stars** | <a href="https://github.com/saikirantechy/devbyai/stargazers"><img src="https://img.shields.io/github/stars/saikirantechy/devbyai?style=social" alt="Stars"></a> | |
-| **GitHub Forks** | <a href="https://github.com/saikirantechy/devbyai/fork"><img src="https://img.shields.io/github/forks/saikirantechy/devbyai?style=social" alt="Forks"></a> | |
-| **GitHub Watchers** | <a href="https://github.com/saikirantechy/devbyai/watchers"><img src="https://img.shields.io/github/watchers/saikirantechy/devbyai?style=social" alt="Watchers"></a> | |
+| Metric | Value |
+|--------|-------|
+| **License** | ISC |
+| **Tests** | 211 Passing |
+| **Build** | Passing |
+| **Version** | 0.1.0 |
+| **Platform** | Windows \| macOS \| Linux \| WSL |
+| **SEO** | Optimized |
+| **AEO** | Ready |
+| **GEO** | Targeted |
+
+</div>
+
+<div align="center">
+
+| Metric | Badge |
+|--------|-------|
+| **Stars** | <a href="https://github.com/saikirantechy/devbyai/stargazers"><img src="https://img.shields.io/github/stars/saikirantechy/devbyai?style=social" alt="Stars"></a> |
+| **Forks** | <a href="https://github.com/saikirantechy/devbyai/fork"><img src="https://img.shields.io/github/forks/saikirantechy/devbyai?style=social" alt="Forks"></a> |
+| **Watchers** | <a href="https://github.com/saikirantechy/devbyai/watchers"><img src="https://img.shields.io/github/watchers/saikirantechy/devbyai?style=social" alt="Watchers"></a> |
 
 </div>
 
