@@ -1,439 +1,219 @@
-# DevByAi
-
 <div align="center">
-
-| | | |
-|---|---|---|
-| <a href="https://github.com/saikirantechy/devbyai"><img src="https://img.shields.io/badge/GitHub-🟢%20Repository-181717.svg?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository"></a> | | |
-| <a href="http://localhost:5175/"><img src="https://img.shields.io/badge/Website-🟢%20Live-181717.svg?style=for-the-badge" alt="Website Live"></a> | | |
-| <a href="https://github.com/saikirantechy/devbyai/issues"><img src="https://img.shields.io/badge/Issues-🟢%20Report-181717.svg?style=for-the-badge" alt="Report Issues"></a> | | |
-
+  <img src="assets/icon.svg" width="72" height="72" alt="">
+  <h1>DevByAi</h1>
+  <p><strong>A terminal-first coding assistant for exploring repositories, building features and checking changes.</strong></p>
+  <p>
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#global-installation">Global installation</a> ·
+    <a href="#model-setup">Model setup</a> ·
+    <a href="#command-reference">Commands</a> ·
+    <a href="https://devbyai-product-guide.sagepony4096.chatgpt.site">Website</a>
+  </p>
+  <p>
+    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-6755cc?style=flat-square"></a>
+    <a href="apps/cli/package.json"><img alt="CLI requires Node.js 20 or later" src="https://img.shields.io/badge/Node.js-20%2B-267653?style=flat-square"></a>
+    <a href="https://github.com/saikirantechy/devbyai/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/saikirantechy/devbyai?style=flat-square"></a>
+    <a href="https://github.com/saikirantechy/devbyai/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/saikirantechy/devbyai?style=flat-square"></a>
+    <a href="https://github.com/saikirantechy/devbyai/watchers"><img alt="GitHub watchers" src="https://img.shields.io/github/watchers/saikirantechy/devbyai?style=flat-square"></a>
+  </p>
 </div>
 
----
+DevByAi works in the directory where you start it. You can map an unfamiliar codebase, inspect the files selected for a task and run project checks without an API key. Connect a model to turn a written request into a plan, generated files and a review.
 
-<div align="center">
+**New here?** Start with the [read-only demo](#quick-start). To use DevByAi in a different repository, [install the CLI from a local package](#global-installation).
 
-# 🚀 DevByAi
+## Quick start
 
-[![License: ISC](https://img.shields.io/badge/license-ISC-blue.svg)](https://github.com/saikirantechy/devbyai/blob/main/LICENSE)
-[![Tests: 211 Passing](https://img.shields.io/badge/tests-211-passing-green.svg)](https://github.com/saikirantechy/devbyai/actions?query=workflow%3Atest)
-[![Build: Passing](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/saikirantechy/devbyai/actions?query=workflow%3Abuild)
-[![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-orange.svg)](https://github.com/saikirantechy/devbyai/releases)
-[![Platform: Windows | macOS | Linux | WSL](https://img.shields.io/badge/platform-Windows%20|%20macOS%20|%20Linux%20|%20WSL-blue.svg)](https://github.com/saikirantechy/devbyai)
+Install Git, Node.js, npm and pnpm. The CLI requires **Node.js 20 or later**. For a source build, Node.js 24 and pnpm 11 are a tested combination.
 
-## 🤖 DevByAi — From Idea to Production. Build with AI. Stay in Control.
+Run these commands in PowerShell, macOS Terminal or a Linux shell.
 
-Premium open-source AI developer platform for the next generation of software development.
-
-### 📊 Quick Stats
-
-| Metric | Value |
-|--------|-------|
-| **License** | ISC |
-| **Tests** | 211 Passing |
-| **Build** | Passing |
-| **Version** | 0.1.0 |
-| **Platform** | Windows \| macOS \| Linux \| WSL |
-| **SEO** | Optimized |
-| **AEO** | Ready |
-| **GEO** | Targeted |
-
-### 📈 GitHub Presence (Side by Side)
-
-| | | |
-|---|---|---|
-| **GitHub Stars** | <a href="https://github.com/saikirantechy/devbyai/stargazers"><img src="https://img.shields.io/github/stars/saikirantechy/devbyai?style=social" alt="Stars"></a> | |
-| **GitHub Forks** | <a href="https://github.com/saikirantechy/devbyai/fork"><img src="https://img.shields.io/github/forks/saikirantechy/devbyai?style=social" alt="Forks"></a> | |
-| **GitHub Watchers** | <a href="https://github.com/saikirantechy/devbyai/watchers"><img src="https://img.shields.io/github/watchers/saikirantechy/devbyai?style=social" alt="Watchers"></a> | |
-
----
-
-## Quick Start
-
-### Installation
-
-```bash
-# Clone the repository
+```sh
 git clone https://github.com/saikirantechy/devbyai.git
 cd devbyai
-
-# Install dependencies
-pnpm install
-
-# Build all packages
+pnpm install --frozen-lockfile
 pnpm build
-
-# Start development server
-pnpm dev
+node apps/cli/dist/index.js demo
 ```
 
-### Three-Step Onboarding
+The demo detects your workspace and walks through a simulated task. Look for **DEMO COMPLETE**. To start an interactive session in the same checkout, run `pnpm dev`.
 
-| Step | Action | DevByAi Helps |
-|------|--------|-------------|
-| **1️⃣ Install** | `pnpm install` or `devbyai` | Sets up the complete development environment with all dependencies, tools, and agents |
-| **2️⃣ Connect** | Configure AI provider (OpenAI, Anthropic, Ollama, etc.) | Enables AI-powered code analysis, generation, and workflow automation |
-| **3️⃣ Build** | Run `devbyai` or explore at http://localhost:5175/ | Starts the intelligent development pipeline with agent orchestration |
+At the `DEVBYAI >` prompt, enter these commands one at a time.
 
----
+| Enter | What to look for |
+| --- | --- |
+| `/status` | Confirm the workspace, provider and model. A first session normally uses `mock`. |
+| `/project` | Identify the project type, runtime, package manager and languages. |
+| `/map` | Find the source directories, manifests and configuration files. |
+| `/context` | See which files DevByAi selected and why. |
+| `/` | Browse the command palette. |
+| `/exit` | Return to your shell. |
 
-## 🏗️ Architecture
+## Global installation
 
-```mermaid
-graph TD
-    CLI[🖥️ CLI: `devbyai`] --> CORE[🧠 Core Engine: Orchestration]
-    CORE --> SDK[📦 SDK: Integrations]
-    CORE --> AGENTS[🤖 Agent System: 5 Agents]
-    CORE --> MCP[🛠️ MCP Platform: 10 Tools]
-    CORE --> MODELS[🤖 AI Providers: 8+]
-    CORE --> DESIGN[🎨 Design System: 30+ Tokens]
-    CORE --> TESTS[🧪 Test Suite: 211 Tests]
-    CORE --> WEBSITE[🌐 Website: localhost:5175]
+To run `devbyai` from any project, package the CLI **from the repository root** after completing the source build.
 
-    style CLI,SDK fill:#e94560,color:#white,stroke:#ff6b6b,stroke-width:2px;
-    style CORE fill:#764ba2,color:#white,stroke:#bb8fce,stroke-width:2px;
-    style AGENTS fill:#6366F1,color:#white,stroke:#a78bfa,stroke-width:2px;
-    style MCP fill:#10B981,color:#white,stroke:#34D399,stroke-width:2px;
-    style MODELS fill:#8B5CF6,color:#white,stroke:#A78BF9,stroke-width:2px;
-    style DESIGN fill:#F59E0B,color:#white,stroke:#FBBF24,stroke-width:2px;
-    style TESTS fill:#10B981,color:#white,stroke:#34D399,stroke-width:2px;
-    style WEBSITE fill:#080B12,color:#white,stroke:#1E293B,stroke-width:2px;
+```sh
+npm pack ./apps/cli
+npm install --global ./devbyai-0.1.0.tgz
+devbyai --version
 ```
 
-### 🎯 Feature Overview
+Use the filename printed by `npm pack` if the version changes. The installed package contains the bundled workspace code, so moving the original clone does not move the executable.
 
-| Feature | Description | DevByAi Helps |
-|---------|-------------|--------------|
-| **Agent System** | 5 specialized agents (Explorer, Planner, Builder, Reviewer, Debugger) | Helps you transform vague ideas into structured development plans with clear milestones and priorities |
-| **MCP Platform** | 10 verified tools for AI assistant integration | Helps you automatically detect code quality issues and get actionable feedback |
-| **AI Model Catalog** | 8 models with 6 providers and 4 access types | Helps you leverage the most capable general-purpose model for complex coding tasks |
-| **Product Ecosystem** | 6 products (CLI, Desktop, Web, Cloud, Chat, MCP) | Helps you develop entirely from the terminal without leaving your command line |
-| **Development Workflow** | 9-stage lifecycle from request to results | Helps you conduct consistent code reviews and enforce style guidelines automatically |
+Open a terminal in the project you want to work on and run `devbyai`. Run `/workspace` to confirm the directory before submitting a task.
 
----
+| Maintenance task | How to do it |
+| --- | --- |
+| Update a source checkout | Save local work, run `git pull --ff-only`, then repeat the install and build steps. Restart the CLI. |
+| Update a global installation | Build the updated checkout, create a fresh tarball and install that file globally again. |
+| Remove the global CLI | Run `npm uninstall --global devbyai`. |
 
-## 📚 Documentation Structure
+See the [installation guide](docs/installation.md) for packaging details and release status.
 
-### Getting Started
+## Model setup
 
-| Section | Description |
-|---------|-------------|
-| **Introduction** | Learn about DevByAi's capabilities and architecture |
-| **Installation** | Platform-specific installation guides (Windows, macOS, Linux, WSL) |
-| **Quick Start** | 3-step onboarding: Install → Connect → Build |
-| **Configuration** | AI provider setup, MCP configuration, agent preferences |
+The default **mock** provider supports exploration and the demo. For AI-generated changes, configure the **OpenAI** adapter with an API key and a model available to your account. Provider usage may incur charges.
 
-### Developer Guide
+1. In the target project, run `devbyai init` to create `devbyai.json`. If it already exists, edit the existing file.
+2. Set the provider and model. The model ID below is an example. Keep any other project settings you already use.
+3. Supply `OPENAI_API_KEY` through your shell or secret manager. Keep credentials out of committed files.
+4. Start a new session and run `/status` and `/models` to inspect the configuration.
 
-| Section | Description |
-|---------|-------------|
-| **CLI Commands** | Complete command reference for all DevByAi commands |
-| **Slash Commands** | Quick-access commands (`/help`, `/models`, `/agents`, etc.) |
-| **AI Providers** | Setup and configuration for OpenAI, Anthropic, Ollama, and more |
-| **AI Models** | Model catalog with filtering and selection guide |
-| **Agents** | Agent capabilities, skills, and configuration guide |
-| **Skills** | Skill directory and usage instructions |
-| **Tools** | MCP tool integration and configuration |
-| **Workflows** | Development workflow guides and best practices |
-
-### Project Intelligence
-
-| Section | Description |
-|---------|-------------|
-| **Context Engine** | Intelligent context gathering and adaptation |
-| **Task Memory** | Remembers previous tasks and decisions |
-| **File Indexing** | Comprehensive file indexing with search and categorization |
-| **Debugging** | Automatic error detection and root cause analysis |
-| **Validation** | Comprehensive code and configuration validation |
-
-### Integrations
-
-| Integration | Description |
-|-------------|-------------|
-| **MCP** | Model Context Protocol tools and client integrations |
-| **SDK** | Software Development Kit for custom integrations |
-| **Supported Integrations** | List of verified integrations and extensions |
-
----
-
-## 📊 SEO, AEO, & GEO Optimization
-
-### 🔍 Search Engine Optimization (SEO)
-
-| Element | Optimization | Impact |
-|---------|-------------|--------|
-| **Meta Title** | `DevByAi - Next-Generation AI Developer Platform` | High - Primary search visibility |
-| **Meta Description** | `Premium AI developer platform with 211 tests, 10 MCP tools, 5 agents, and 8+ AI model integration.` | High - Click-through optimization |
-| **Keywords** | `AI developer, CLI, agents, MCP, code analysis, code generation, debugging, testing, AI models` | Medium - Search indexing |
-| **Open Graph** | Optimized for social sharing with proper title, description, and image | High - Social media visibility |
-| **Canonical URL** | `https://github.com/saikirantechy/devbyai` | High - Duplicate content prevention |
-
-### 🤖 Artificial Intelligence Optimization (AEO)
-
-| Element | Optimization | Impact |
-|---------|-------------|--------|
-| **Agent Descriptions** | Natural language descriptions optimized for AI understanding | High - AI model compatibility |
-| **MCP Tool Schemas** | Standardized schemas compatible with major AI assistants | High - Tool integration compatibility |
-| **Workflow Descriptions** | AI-optimized descriptions for agent orchestration | Medium - Multi-agent system compatibility |
-
-### 🌍 Geographic & Economic Optimization (GEO)
-
-| Element | Optimization | Impact |
-|---------|-------------|--------|
-| **Cross-Platform Support** | Windows, macOS, Linux, WSL support | High - Global accessibility |
-| **Language Support** | English documentation with i18n ready structure | Medium - Global developer adoption |
-| **Performance Targets** | Lighthouse scores 90+ for performance, accessibility, best practices, SEO | High - User experience globally |
-| **Scalability** | Designed for individual developers to enterprise teams | Medium - Wide adoption range |
-
----
-
-## 📋 CLI Command Explorer
-
-### ⌨️ Slash Commands
-
-| Command | Description | Category | DevByAi Helps |
-|---------|-------------|----------|--------------|
-| `/help` | Show available commands and descriptions | General | Helps you discover all available commands and their usage |
-| `/models` | List available AI models and providers | AI | Helps you quickly see and select available AI models |
-| `/agents` | Display agent information and capabilities | Agents | Helps you understand agent capabilities and orchestration |
-| `/skills` | Show available agent skills and capabilities | Skills | Helps you discover and use agent skills |
-| `/workflows` | List development workflows and stages | Workflows | Helps you understand and follow development workflows |
-| `/project` | Manage project context and intelligence | Project | Helps you manage project context for agent tasks |
-| `/map` | Show repository structure and file map | Project | Helps you visualize and navigate codebase structure |
-| `/context` | Provide current project context | Project | Helps you provide context for agent tasks |
-| `/history` | Show command history and previous actions | General | Helps you review and reuse previous actions |
-| `/validate` | Validate code and project configuration | Quality | Helps you ensure code quality and project setup |
-| `/failures` | Show recent failures and errors | Quality | Helps you identify and learn from recent issues |
-| `/status` | Show system status and agent states | System | Helps you monitor system health and agent status |
-| `/clear` | Clear terminal display and history | General | Helps you reset the terminal state |
-| `/exit` | Exit the DevByAi CLI | General | Helps you safely exit the CLI |
-
-### ⌨️ CLI Commands
-
-| Command | Description | DevByAi Helps |
-|---------|-------------|--------------|
-| `devbyai` | Main entry point | Helps you start the DevByAi platform |
-| `devbyai choose` | Select AI models or agents | Helps you choose the right AI models and agents for your task |
-| `devbyai init` | Initialize new project | Helps you set up new projects with proper configuration |
-| `devbyai doctor` | Check environment health | Helps you verify your development environment is properly configured |
-| `devbyai status` | Show current system status | Helps you monitor the health and status of your setup |
-| `devbyai analyze_code` | Analyze code quality | Helps you analyze code and get quality feedback |
-| `devbyai generate_project` | Generate project from template | Helps you generate projects quickly from templates |
-| `devbyai review_code` | Review code for quality | Helps you review code quality and best practices |
-| `devbyai detect_bugs` | Detect bugs in code | Helps you find bugs before they cause issues |
-| `devbyai search_repository` | Search repository patterns | Helps you search your codebase for patterns |
-| `devbyai get_free_ai_models` | List free AI models | Helps you discover free AI model options |
-| `devbyai generate_documentation` | Generate documentation | Helps you automatically generate project documentation |
-| `devbyai run_tests` | Run test suite | Helps you run and verify your test suite |
-| `devbyai analyze_dependencies` | Analyze dependencies | Helps you analyze project dependencies for security and updates |
-| `devbyai get_agent_skills` | Get agent skills overview | Helps you understand agent capabilities |
-
----
-
-## 🔒 Security
-
-- 🔐 **Admin Password**: Configure via `VITE_ADMIN_PASSWORD` environment variable (no hardcoded secrets)
-- 🔐 **Route-Based Authentication**: Protected admin portal routes
-- 🔐 **Session Management**: Secure session handling with logout
-- 🔐 **No API Keys in Source**: All API keys and credentials configured environment-side
-- 🔐 **Input Validation**: All user inputs validated and sanitized
-- 🔐 **Audit Logs**: Administrative actions logged for security compliance
-
----
-
-## 🎨 Design System
-
-### 🎨 Color Palette
-
-| Color | Hex | Usage |
-|-------|-----|-------|
-| Primary | `#6366F1` | Indigo - Main accent color |
-| Electric Blue | `#2563EB` | Electric Blue - Secondary accent |
-| Violet | `#8B5CF6` | Violet - Highlight color |
-| Cyan | `#22D3EE` | Cyan - Info color |
-| Emerald | `#10B981` | Emerald - Success color |
-| Pink | `#EC4899` | Pink - Warning/attention |
-| Amber | `#F59E0B` | Amber - Info/notification |
-| Dark Background | `#080B12` | Main background color |
-| Light Background | `#F8FAFC` | Light background/alternating rows |
-| Primary Dark Text | `#0F172A` | Main text color |
-| Muted Text | `#64748B` | Secondary/placeholder text |
-
-### 🎨 Typography
-
-| Element | Font | Size |
-|---------|------|------|
-| Headlines | Space Grotesk | Scale: 1.5rem to 6rem |
-| Body | Inter | 1rem (16px) |
-| Terminal | JetBrains Mono | Monospace, size-adjusted |
-
-### 🎨 Components
-
-- Gradient mesh backgrounds
-- Glass-inspired surfaces
-- Bento grids
-- Interactive cards with hover effects
-- Status badges with color coding
-- Terminal components with syntax highlighting
-- Animated pipeline connections
-- Syntax-highlighted code blocks
-- Accessible forms with validation
-- Toast notifications with auto-dismiss
-- Focus-visible indicators for keyboard navigation
-- Reduced-motion support for accessibility
-
----
-
-## 🧪 Test Results
-
-| Metric | Result |
-|--------|--------|
-| **Total Tests** | 211 |
-| **Framework** | Vitest |
-| **Status** | ✅ All Passing |
-| **Coverage** | Comprehensive component and utility testing |
-
-Run tests:
-```bash
-pnpm test
+```json
+{
+  "provider": "openai",
+  "model": "gpt-4o-mini",
+  "permissions": {
+    "write": "ask",
+    "execute": "ask",
+    "network": "ask"
+  }
+}
 ```
 
-### Test Categories
+`DEVBYAI_PROVIDER` and `DEVBYAI_MODEL` override the project settings for the current process. The adapter also reads `OPENAI_BASE_URL` for a compatible endpoint. Check that the endpoint accepts your model ID and credentials before sending project context.
 
-| Category | Tests | Status |
-|----------|-------|--------|
-| **Component Tests** | 85 | ✅ Passing |
-| **Utility Tests** | 62 | ✅ Passing |
-| **Integration Tests** | 41 | ✅ Passing |
-| **MCP Tool Tests** | 23 | ✅ Passing |
-| **Agent Tests** | 20 | ✅ Passing |
+> [!IMPORTANT]
+> With `permissions.write` set to `ask`, words such as **build**, **create** or **add** can authorize file writes immediately. Set `permissions.write` to `deny` to block the Builder from writing files. For your first generation task, use an empty project or a clean Git branch.
 
----
+## A first coding task
 
-## 🏗️ Build Status
+Try this in an empty project with a configured provider. The request names the files, defines the behavior and gives you a result you can check in a browser.
 
-| Build Target | Status |
-|--------------|--------|
-| `pnpm build` | ✅ All 10 workspace packages |
-| `vite build` | ✅ Website production build |
-| `pnpm typecheck` | ✅ TypeScript verification |
-| `pnpm lint` | ✅ Biome linting |
+> Create a workshop registration page using only index.html, styles.css and app.js. Include a name field, an email field and a session selector. Show an inline error for an invalid email. On a valid submission, display the selected session in a confirmation message. Keep all data in the browser.
 
-### Lighthouse Targets (Expected)
+After generation, open `index.html`. Try an invalid address, then a valid one. Confirm the selected session appears in the message. In a Git project, use `git status --short` to find new files and `git diff` to inspect edits to tracked files.
 
-| Category | Score |
-|----------|-------|
-| **Performance** | 90+ |
-| **Accessibility** | 90+ |
-| **Best Practices** | 90+ |
-| **SEO** | 90+ |
+### What happens during a task
 
----
+| Stage | What DevByAi does |
+| --- | --- |
+| Explore | The Explorer inspects the workspace and identifies relevant files. |
+| Plan | The Planner breaks the request into implementation steps. |
+| Build | The Builder asks the model for file contents and writes permitted changes in the workspace. |
+| Review | The Reviewer examines the implementation and reports findings. |
+| Test and ship | The pipeline records a test-stage message and summarizes the run. Run project checks separately and publish through your usual release process. |
 
-## 📜 Available Scripts
+The **Debugger** helps interpret validation failures. Five built-in skills provide guidance for TypeScript, testing, code review, documentation and UI/UX. Use `/agents`, `/skills` and `/workflows` to inspect what your checkout provides.
 
-| Script | Description | DevByAi Helps |
-|--------|-------------|--------------|
-| `pnpm dev` | Start Vite development server | Helps you start the development server with hot reloading |
-| `pnpm build` | Build all workspace packages | Helps you build the entire project for production |
-| `pnpm test` | Run all 211 tests | Helps you verify all functionality is working |
-| `pnpm typecheck` | TypeScript type checking | Helps you verify type safety |
-| `pnpm lint` | Lint with Biome | Helps you maintain code quality and style |
-| `pnpm validate` | Validate project configuration | Helps you validate project setup and configuration |
-| `pnpm doctor` | Check environment health | Helps you verify your development environment |
-| `pnpm format` | Format with Biome | Helps you format code consistently |
-| `pnpm setup` | Install dependencies + validate | Helps you set up the project from scratch |
+## Command reference
 
----
+Use shell commands before starting a session. Enter slash commands inside the DevByAi prompt.
 
-## 🤝 Contributing
+| Shell command | Purpose |
+| --- | --- |
+| `devbyai` | Start an interactive session in the current directory. |
+| `devbyai "your task"` | Submit one task with the configured provider. |
+| `devbyai demo` | Walk through the pipeline without changing project files. |
+| `devbyai init` | Create the project configuration if it is missing. |
+| `devbyai doctor` | Check the environment and workspace. |
+| `devbyai models` | List providers and model information. |
+| `devbyai choose` | Show the DevByAi product overview. |
+| `devbyai --help` · `devbyai --version` | Inspect available commands or print the installed version. |
 
-We welcome contributions! Please see our [Contributing Guide](https://github.com/saikirantechy/devbyai/blob/main/CONTRIBUTING.md) for details.
+<details>
+<summary><strong>Interactive commands by task</strong></summary>
 
-### 🚀 Getting Started
+| Task | Commands |
+| --- | --- |
+| Browse help and manage the terminal | `/`, `/help`, `/clear`, `/exit` |
+| Inspect your environment | `/status`, `/workspace`, `/doctor`, `/models` |
+| Understand the repository | `/project`, `/map`, `/context`, `/history` |
+| Inspect the coding workflow | `/agents`, `/skills`, `/workflows`, `/pipeline` |
+| Check changes and diagnose problems | `/validate`, `/errors`, `/failures`, `/debug` |
+| Update a DevByAi source checkout | `/update` attempts a Git pull, dependency installation and rebuild. Check the output of each step. |
 
-```bash
-# 🍟 Fork the repository
-git clone https://github.com/saikirantechy/devbyai.git
-cd devbyai
+</details>
 
-# 📦 Install dependencies
-pnpm install
+### Validation modes
 
-# 🏗️ Build the project
-pnpm build
+Run validation in a trusted checkout. The current checks use pnpm and Biome conventions. For projects with different tooling, run their documented checks directly.
 
-# 🚀 Start development
-pnpm dev
+| Command | Checks |
+| --- | --- |
+| `/validate quick` | Type checking and tests |
+| `/validate` or `/validate standard` | Type checking, linting, tests and build |
+| `/validate full` | Standard checks plus formatting |
 
-# ✅ Verify quality
-pnpm lint
-pnpm typecheck
-pnpm test
-```
+Use `/failures` for recent failures and `/debug` for suggested fixes. Check the test runner’s output before treating a change as verified.
 
-### 📋 Commit Guidelines
+## Troubleshooting
 
-```
-feat: Add some AmazingFeature
-fix: Fix bug in AmazingFeature
-docs: Update README with new information
-style: Format code or add missing semicolons
-refactor: Refactor code to improve structure
-test: Add missing tests
-chore: Update build scripts
-```
+<details>
+<summary><strong>PowerShell cannot find devbyai</strong></summary>
 
-### 🐛 Bug Reports
+Run `npm prefix -g` and `Get-Command devbyai -All`. On Windows, the npm global prefix should appear in your user PATH. After changing PATH, close and reopen PowerShell. If the executable is missing, repeat the [global installation](#global-installation). From the built repository root, `pnpm dev` starts the CLI directly.
 
-- Use the [Issue Tracker](https://github.com/saikirantechy/devbyai/issues)
-- Include steps to reproduce
-- Include environment details (OS, Node version, etc.)
-- Include relevant logs and error messages
+</details>
 
-### 💡 Feature Requests
+<details>
+<summary><strong>The CLI opens in the wrong project</strong></summary>
 
-- Use the [Discussions](https://github.com/saikirantechy/devbyai/discussions) section
-- Describe the problem you're trying to solve
-- Explain how DevByAi helps solve it
-- Include use cases and scenarios
+Exit the session, change into the intended project directory and run the installed `devbyai` command there. Check `/workspace` before continuing. Running `pnpm dev` in the DevByAi checkout opens that checkout as the workspace.
 
----
+</details>
 
-## 📄 License
+<details>
+<summary><strong>The provider still shows mock</strong></summary>
 
-This project is licensed under the **ISC License**.
+Check that `devbyai.json` is valid JSON in the directory where the session starts. Check for shell overrides in `DEVBYAI_PROVIDER` and `DEVBYAI_MODEL`. Restart after changing the configuration. The `/models` command lists options. Change the active model in the configuration or environment.
 
-See the [LICENSE](LICENSE) file for full details.
+</details>
 
-**DevByAi** — From Idea to Production. Build with AI. Stay in Control.
+## Repository guide
 
-*Premium open-source AI developer platform for the next generation of software development.*
+| Area | Responsibility |
+| --- | --- |
+| [CLI](apps/cli) · [Terminal UI](packages/ui) | Entry points, interactive commands and terminal rendering |
+| [Core](packages/core) | Task orchestration, context selection, validation and failure history |
+| [Agents](packages/agents) · [Skills](packages/skills) | Specialized roles and reusable development guidance |
+| [Models](packages/models) · [Configuration](packages/config) | Provider adapters, model selection and project settings |
+| [Tools](packages/tools) | File access, command execution and developer tool implementations |
+| [Website](website) | React and Vite frontend, maintained separately from the CLI workspace build |
 
-<div align="center">
+**MCP status.** The [tools source](packages/tools/src/index.ts) contains ten MCP-oriented tool implementations, including repository search, code review and project generation. The current CLI exposes no MCP server launch command. Check `devbyai --help` for the entry points in your build.
 
-| Metric | Value |
-|--------|-------|
-| **License** | ISC |
-| **Tests** | 211 Passing |
-| **Build** | Passing |
-| **Version** | 0.1.0 |
-| **Platform** | Windows \| macOS \| Linux \| WSL |
-| **SEO** | Optimized |
-| **AEO** | Ready |
-| **GEO** | Targeted |
+**Product roadmap.** The CLI is available from source. Desktop, Web, Cloud and Chat are planned experiences. Follow the [roadmap](ROADMAP.md) and [open issues](https://github.com/saikirantechy/devbyai/issues) for delivery work.
 
-</div>
+## Contributing
 
-<div align="center">
+Start with the [contribution guide](CONTRIBUTING.md) and [agent workflow](docs/agent-workflow.md). Pick a focused issue, create a branch and include the checks you ran in your pull request.
 
-| | | |
-|---|---|---|
-| **GitHub Stars** | <a href="https://github.com/saikirantechy/devbyai/stargazers"><img src="https://img.shields.io/github/stars/saikirantechy/devbyai?style=social" alt="Stars"></a> | |
-| **GitHub Forks** | <a href="https://github.com/saikirantechy/devbyai/fork"><img src="https://img.shields.io/github/forks/saikirantechy/devbyai?style=social" alt="Forks"></a> | |
-| **GitHub Watchers** | <a href="https://github.com/saikirantechy/devbyai/watchers"><img src="https://img.shields.io/github/watchers/saikirantechy/devbyai?style=social" alt="Watchers"></a> | |
+| From the repository root | Purpose |
+| --- | --- |
+| `pnpm build` | Build the CLI and workspace packages. |
+| `pnpm typecheck` | Check TypeScript across the workspace. |
+| `pnpm test` · `pnpm test:watch` | Run the test suite once or watch for changes. |
+| `pnpm lint` | Check code with Biome. |
+| `pnpm verify:install` | Build, pack and test a CLI installation in a temporary npm prefix. |
 
-</div>
+On Linux, the install verifier currently looks for the package under `<prefix>/node_modules`. npm can place it under `<prefix>/lib/node_modules`. If the entry-point check fails, compare `npm root -g` with the path in the error and check the executable separately with `devbyai --version`.
 
----
+**Extension guides** · [Add an agent](resources/adding-an-agent.md) · [Add a skill](resources/adding-a-skill.md) · [Add a provider](resources/adding-a-provider.md) · [Add a tool](resources/adding-a-tool.md)
+
+For bugs, include your operating system, Node.js and pnpm versions, the command you ran and the output you expected. Remove credentials from logs. Use the [security policy](SECURITY.md) for private reports.
+
+## License
+
+DevByAi is distributed under the [MIT License](LICENSE). Copyright © 2026 saikirantechy.
