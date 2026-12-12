@@ -1,191 +1,63 @@
 #!/usr/bin/env node
-/**
- * Verify that the CLI can be packaged and installed through npm.
- *
- * This reproduces the public onboarding flow locally:
- *   1. build the CLI
- *   2. produce an npm tarball
- *   3. install it into a throw-away global prefix
- *   4. run the installed `devbyai` executable
- *
- * It does not publish anything. Pass --keep to keep the temporary directory.
- */
-
-import { execSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+// Exercise the documented installer without touching the user's global CLI.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { lstatSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const cliDir = join(root, "apps", "cli");
-const keep = process.argv.includes("--keep");
-const isWin = process.platform === "win32";
-
-const failures = [];
-
-function step(message) {
-  console.log(`\n  ${message}`);
+const cli = fileURLToPath(new URL("../apps/cli/", import.meta.url));
+const installer = fileURLToPath(new URL("./install.mjs", import.meta.url));
+const windows = process.platform === "win32";
+const temp = mkdtempSync(join(tmpdir(), "devbyai-check-"));
+const prefix = join(temp, "global prefix");
+const env = { ...process.env };
+for (const key of Object.keys(env)) {
+  if (key.toLowerCase() === "npm_config_prefix") delete env[key];
 }
+env.NPM_CONFIG_PREFIX = prefix;
+const options = { cwd: temp, env, encoding: "utf8" };
 
-function pass(message) {
-  console.log(`  PASS  ${message}`);
-}
+try {
+  console.log("Testing the source installer from outside the repository");
+  execFileSync(process.execPath, [installer, "--no-start"], { ...options, stdio: "inherit" });
 
-function fail(message) {
-  console.log(`  FAIL  ${message}`);
-  failures.push(message);
-}
-
-function run(command, args, options = {}) {
-  const line = [command, ...args].map(quoteArg).join(" ");
-  return execSync(line, {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-    ...options,
-  });
-}
-
-function quoteArg(value) {
-  return /[\s"&|<>^]/.test(value) ? `"${value.replaceAll('"', '\\"')}"` : value;
-}
-
-// ---------------------------------------------------------------------------
-// 1. Build
-// ---------------------------------------------------------------------------
-
-step("Building the CLI");
-run(isWin ? "pnpm.cmd" : "pnpm", ["--filter", "devbyai", "build"], { cwd: root });
-pass("CLI build completed");
-
-const entry = join(cliDir, "dist", "index.js");
-if (!existsSync(entry)) {
-  fail(`Missing build output: ${entry}`);
-  process.exit(1);
-}
-
-const source = readFileSync(entry, "utf8");
-
-if (!source.startsWith("#!/usr/bin/env node")) {
-  fail("dist/index.js is missing the node shebang");
-} else {
-  pass("dist/index.js starts with the node shebang");
-}
-
-const unresolved = source.match(/from\s+"@devbyai\/[^"]+"/g);
-if (unresolved) {
-  fail(`Bundle still imports workspace packages: ${unresolved.join(", ")}`);
-} else {
-  pass("Bundle inlines all @devbyai/* workspace packages");
-}
-
-// ---------------------------------------------------------------------------
-// 2. Pack
-// ---------------------------------------------------------------------------
-
-const tmp = mkdtempSync(join(tmpdir(), "devbyai-install-"));
-process.on("exit", () => {
-  if (!keep) {
-    rmSync(tmp, { recursive: true, force: true });
+  const manifest = JSON.parse(readFileSync(join(cli, "package.json"), "utf8"));
+  const args = ["pack", "--dry-run", "--ignore-scripts", "--json"];
+  const pack = windows
+    ? execFileSync("cmd.exe", ["/d", "/c", "npm.cmd", ...args], { ...options, cwd: cli })
+    : execFileSync("npm", args, { ...options, cwd: cli });
+  const [info] = JSON.parse(pack);
+  assert.equal(info.name, "devbyai");
+  assert.equal(info.filename, `devbyai-${manifest.version}.tgz`);
+  for (const file of ["package.json", "dist/index.js"]) {
+    assert.ok(
+      info.files.some(({ path }) => path === file),
+      `Missing from tarball: ${file}`,
+    );
   }
-});
-const packDir = join(tmp, "pack");
-const prefix = join(tmp, "prefix");
-mkdirSync(packDir, { recursive: true });
 
-step("Packing the npm tarball");
-const packOutput = run(
-  isWin ? "npm.cmd" : "npm",
-  ["pack", "--ignore-scripts", "--json", "--pack-destination", packDir],
-  { cwd: cliDir },
-);
-const [packResult] = JSON.parse(packOutput);
-const tarball = join(packDir, packResult.filename);
+  const pkg = join(windows ? prefix : join(prefix, "lib"), "node_modules", "devbyai");
+  assert.ok(!lstatSync(pkg).isSymbolicLink(), "Installation must survive moving the checkout");
+  const entry = join(pkg, "dist", "index.js");
+  const source = readFileSync(entry, "utf8");
+  assert.ok(source.startsWith("#!/usr/bin/env node"), "Missing Node.js shebang");
+  assert.doesNotMatch(source, /from\s+["']@devbyai\//);
+  assert.equal(
+    execFileSync(process.execPath, [entry, "--version"], options).trim(),
+    manifest.version,
+  );
 
-pass(`Created ${packResult.filename} (${packResult.size} bytes)`);
-
-const fileNames = new Set((packResult.files ?? []).map((file) => file.path));
-for (const required of ["package.json", "dist/index.js"]) {
-  if (fileNames.has(required)) {
-    pass(`Tarball contains ${required}`);
-  } else {
-    fail(`Tarball is missing ${required}`);
-  }
+  const bin = windows ? prefix : join(prefix, "bin");
+  const shim = windows
+    ? execFileSync("cmd.exe", ["/d", "/c", ".\\devbyai.cmd", "--version"], { ...options, cwd: bin })
+    : execFileSync(join(bin, "devbyai"), ["--version"], options);
+  assert.equal(shim.trim(), manifest.version);
+  console.log(
+    `PASS  DevByAi ${manifest.version} package, installed entry point and global command`,
+  );
+} finally {
+  if (process.argv.includes("--keep")) console.log(`Kept test files at ${temp}`);
+  else rmSync(temp, { recursive: true, force: true });
 }
-
-if (packResult.name !== "devbyai") {
-  fail(`Unexpected package name: ${packResult.name}`);
-} else {
-  pass(`Package name is ${packResult.name}`);
-}
-
-// ---------------------------------------------------------------------------
-// 3. Install globally into an isolated prefix
-// ---------------------------------------------------------------------------
-
-step("Installing the tarball into an isolated global prefix");
-run(
-  isWin ? "npm.cmd" : "npm",
-  ["install", "-g", "--prefix", prefix, tarball, "--no-audit", "--no-fund", "--ignore-scripts"],
-  { cwd: root },
-);
-pass("Global install completed");
-
-const installedEntry = join(prefix, "node_modules", "devbyai", "dist", "index.js");
-if (existsSync(installedEntry)) {
-  pass("Installed package entry point exists");
-} else {
-  fail(`Installed entry point is missing: ${installedEntry}`);
-}
-
-// ---------------------------------------------------------------------------
-// 4. Run the installed executable
-// ---------------------------------------------------------------------------
-
-const expectedVersion = JSON.parse(readFileSync(join(cliDir, "package.json"), "utf8")).version;
-const versionPattern = new RegExp(`\\b${expectedVersion.replaceAll(".", "\\.")}\\b`);
-
-function checkVersion(label, result) {
-  const output = `${result.stdout ?? ""}${result.stderr ?? ""}`.trim();
-  if (result.status === 0 && versionPattern.test(output)) {
-    pass(`${label} reports version ${expectedVersion}`);
-  } else {
-    fail(`${label} failed (exit ${result.status}): ${output || "<no output>"}`);
-  }
-}
-
-step("Running the installed command");
-checkVersion(
-  "node dist/index.js --version",
-  spawnSync(process.execPath, [installedEntry, "--version"], { encoding: "utf8" }),
-);
-
-const shim = isWin ? join(prefix, "devbyai.cmd") : join(prefix, "bin", "devbyai");
-if (!existsSync(shim)) {
-  fail(`Global executable shim is missing: ${shim}`);
-} else {
-  pass(`Global executable shim exists: ${shim}`);
-  const shimResult = isWin
-    ? spawnSync("cmd.exe", ["/c", shim, "--version"], { encoding: "utf8" })
-    : spawnSync(shim, ["--version"], { encoding: "utf8" });
-  checkVersion("devbyai --version (global shim)", shimResult);
-}
-
-// ---------------------------------------------------------------------------
-// Cleanup and report
-// ---------------------------------------------------------------------------
-
-if (keep) {
-  console.log(`\n  Kept temporary files at ${tmp}`);
-} else {
-  rmSync(tmp, { recursive: true, force: true });
-}
-
-console.log();
-if (failures.length > 0) {
-  console.log(`  INSTALL VERIFICATION FAILED (${failures.length} problem(s))`);
-  process.exit(1);
-}
-
-console.log("  INSTALL VERIFICATION PASSED");
-console.log("  Verified: build -> npm pack -> isolated global install -> devbyai --version");
