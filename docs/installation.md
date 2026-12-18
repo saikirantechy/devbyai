@@ -2,33 +2,43 @@
 
 ## Status
 
-The public npm package name is `devbyai`. The name is available on the npm
-registry, but the package has **not been published yet**.
+The supported installation path builds the CLI from this repository. Use a
+checkout you trust. No public npm release of DevByAi is required.
 
 | Method | Status |
 | --- | --- |
-| `npm install -g devbyai` (public registry) | Not available until the package is published |
+| One-command installer (`node scripts/install.mjs`) | Verified on Linux with Node.js 24 |
 | Local tarball install (`npm pack` + `npm install -g ./devbyai-0.1.0.tgz`) | Verified |
 | From source (`pnpm install && pnpm build && pnpm dev`) | Verified |
 
 Do not advertise the public-registry command as working until a real publish
 has been completed and re-verified.
 
-## Requirements
+## Install and run
 
-- Node.js **v20 or later**
-- npm (bundled with Node.js)
+In a checkout of DevByAi, run the following from the repository root.
 
-Building from source also requires pnpm and Git.
-
-```bash
-node --version
-npm --version
+```sh
+node scripts/install.mjs
 ```
+
+- The source installer needs Node.js 22.13 or later, npm, internet access
+  and a writable npm global directory. Node.js 24 is recommended. Use Git to
+  clone and update the source. The built CLI declares Node.js 20 or later.
+- npm temporarily provides pnpm 11.25.0. The installer uses the frozen lockfile,
+  builds the workspace, packs the CLI and replaces the npm global copy.
+- The session starts in the calling directory on an interactive terminal.
+  Use `node scripts/install.mjs --no-start` to install without starting it.
+- Check `devbyai --version` in a new terminal. If needed, add the printed
+  executable directory to your user PATH. On Windows use `npm prefix -g`.
+  On macOS or Linux add the `bin` directory under that prefix.
+- The installed package is independent of the checkout. Run `devbyai` in any
+  project. To upgrade, update the original checkout and rerun the installer.
+  Remove the global copy with `npm uninstall -g devbyai`.
 
 ## Verified local installation
 
-From a clone of the repository:
+For manual packaging, install pnpm 11 first. From a clone of the repository:
 
 ```bash
 git clone https://github.com/saikirantechy/devbyai.git
@@ -51,15 +61,10 @@ packages.
 pnpm verify:install
 ```
 
-The script performs the complete local onboarding path:
-
-1. builds the CLI with tsup;
-2. checks the shebang and confirms no `@devbyai/*` imports remain;
-3. creates an npm tarball with `npm pack`;
-4. verifies the tarball name and contents;
-5. installs it into an isolated global prefix;
-6. runs `devbyai --version` through both the package entry point and the
-   generated global executable.
+The verifier runs the installer from a temporary directory with an isolated
+npm prefix. It checks the package name, files, shebang, bundled workspace
+dependencies, installed entry point and generated launcher. Both entry points
+must return the version declared by the CLI.
 
 The temporary prefix is removed afterwards. Pass `--keep` to inspect it:
 
@@ -86,14 +91,3 @@ devbyai --version
 
 Only then should the README and website present `npm install -g devbyai` as
 available.
-
-## Upgrade and uninstall
-
-Once published:
-
-```bash
-npm install -g devbyai@latest
-npm uninstall -g devbyai
-```
-
-Until then, replace the tarball version and reinstall it to upgrade.

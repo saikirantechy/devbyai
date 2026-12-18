@@ -1,75 +1,103 @@
 <div align="center">
-  <img src="assets/icon.svg" width="72" height="72" alt="">
+  <img src="assets/icon.svg" width="80" height="80" alt="">
   <h1>DevByAi</h1>
-  <p><strong>A terminal-first coding assistant for exploring repositories, building features and checking changes.</strong></p>
+  <p><strong>Explore a repository, plan a change and review the result from your terminal.</strong></p>
   <p>
-    <a href="#quick-start">Quick start</a> ·
-    <a href="#global-installation">Global installation</a> ·
-    <a href="#model-setup">Model setup</a> ·
-    <a href="#command-reference">Commands</a> ·
+    <a href="#install-and-run">Install</a> &nbsp;·&nbsp;
+    <a href="#first-session">First session</a> &nbsp;·&nbsp;
+    <a href="#model-setup">Models</a> &nbsp;·&nbsp;
+    <a href="#command-reference">Commands</a> &nbsp;·&nbsp;
+    <a href="#troubleshooting">Troubleshooting</a> &nbsp;·&nbsp;
     <a href="https://devbyai-product-guide.sagepony4096.chatgpt.site">Website</a>
   </p>
   <p>
-    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-6755cc?style=flat-square"></a>
-    <a href="apps/cli/package.json"><img alt="CLI requires Node.js 20 or later" src="https://img.shields.io/badge/Node.js-20%2B-267653?style=flat-square"></a>
-    <a href="https://github.com/saikirantechy/devbyai/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/saikirantechy/devbyai?style=flat-square"></a>
+    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-7256D8?style=flat-square"></a>
+    <a href="scripts/install.mjs"><img alt="Installer requires Node.js 22.13 or later" src="https://img.shields.io/badge/Node.js-22.13%2B-277655?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white"></a>
+    <a href="pnpm-workspace.yaml"><img alt="pnpm workspace" src="https://img.shields.io/badge/pnpm-workspace-92591A?style=flat-square&amp;logo=pnpm&amp;logoColor=white"></a>
+    <a href="https://github.com/saikirantechy/devbyai/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/saikirantechy/devbyai?style=flat-square&amp;logo=github"></a>
     <a href="https://github.com/saikirantechy/devbyai/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/saikirantechy/devbyai?style=flat-square"></a>
-    <a href="https://github.com/saikirantechy/devbyai/watchers"><img alt="GitHub watchers" src="https://img.shields.io/github/watchers/saikirantechy/devbyai?style=flat-square"></a>
   </p>
 </div>
 
-DevByAi works in the directory where you start it. You can map an unfamiliar codebase, inspect the files selected for a task and run project checks without an API key. Connect a model to turn a written request into a plan, generated files and a review.
+## Install and run
 
-**New here?** Start with the [read-only demo](#quick-start). To use DevByAi in a different repository, [install the CLI from a local package](#global-installation).
-
-## Quick start
-
-Install Git, Node.js, npm and pnpm. The CLI requires **Node.js 20 or later**. For a source build, Node.js 24 and pnpm 11 are a tested combination.
-
-Run these commands in PowerShell, macOS Terminal or a Linux shell.
+**Already cloned DevByAi?** From the repository root, run this one command in PowerShell, macOS Terminal or a Linux shell.
 
 ```sh
-git clone https://github.com/saikirantechy/devbyai.git
-cd devbyai
+node scripts/install.mjs
+```
+
+Use **Node.js 22.13+** with npm (Node.js 24 recommended), an internet connection and a writable npm global directory. The [installer](scripts/install.mjs) fetches a pinned pnpm version, builds the checkout, installs a global copy and opens DevByAi in your current directory. It replaces any existing npm installation of `devbyai`. No API key is needed to explore a project.
+
+<details>
+<summary><strong>📥 First time here? Clone and launch in one line</strong></summary>
+
+Install Git and start in a directory with room for a new `devbyai` folder. The CLI opens in the folder you started from. To work inside DevByAi itself, switch to the clone and run `devbyai` there.
+
+**Windows PowerShell 5.1 or later**
+
+```powershell
+git clone https://github.com/saikirantechy/devbyai.git; if ($LASTEXITCODE -eq 0) { node .\devbyai\scripts\install.mjs }
+```
+
+**macOS, Linux, WSL or Windows Command Prompt**
+
+```sh
+git clone https://github.com/saikirantechy/devbyai.git && node devbyai/scripts/install.mjs
+```
+
+If you already have the folder, use the command above from your checkout instead. See the [installation guide](docs/installation.md) for manual packaging and verification.
+
+</details>
+
+**Next time**, open a terminal in any project and run `devbyai`. Moving the original checkout won’t break the installed command. If your shell can’t find it, [check the npm directory on your PATH](#troubleshooting).
+
+<p align="center">
+  <img src="assets/demo.gif" width="840" alt="Illustration of devbyai demo cycling through Explore, Plan, Build, Review and Ship without changing files">
+  <br>
+  <sub>Run <code>devbyai demo</code> from your shell for this read-only simulation. It ends with <strong>DEMO COMPLETE</strong>.</sub>
+</p>
+
+## First session
+
+DevByAi works in the directory where you launch it. The default mock provider lets you inspect a project before connecting a model.
+
+| Goal | At the `DEVBYAI >` prompt | What to look for |
+| :--- | :--- | :--- |
+| 📍 Confirm the workspace | `/status` | Directory, provider and model |
+| 🔍 Identify the stack | `/project` | Languages, runtime, package manager and tests |
+| 🗂️ Find the code | `/map` | Source folders, manifests and configuration |
+| 📎 Inspect context | `/context` | Files selected for the task and why |
+| ⌨️ Browse commands | `/` | The interactive command palette |
+| 🚪 End the session | `/exit` | Your normal shell prompt |
+
+<details>
+<summary><strong>View an animated example of /status, /project and /map</strong></summary>
+
+<p align="center">
+  <img src="assets/commands.gif" width="840" alt="Illustrated session showing the mock provider, Node.js with pnpm and Vitest, and the packages, apps and website directories">
+</p>
+
+</details>
+
+<details>
+<summary><strong>Update, uninstall or try DevByAi without a global install</strong></summary>
+
+| Task | Steps |
+| --- | --- |
+| Check the installed version | Run `devbyai --version` in a new shell. |
+| Update the installed command | In the original checkout, save local work, run `git pull --ff-only` and rerun `node scripts/install.mjs` after the pull succeeds. |
+| Install without opening a session | Run `node scripts/install.mjs --no-start`. |
+| Remove the global copy | Run `npm uninstall --global devbyai`. |
+| Run only from source | With pnpm 11 installed, run the following commands from the repository root. |
+
+```sh
 pnpm install --frozen-lockfile
 pnpm build
-node apps/cli/dist/index.js demo
+pnpm dev
 ```
 
-The demo detects your workspace and walks through a simulated task. Look for **DEMO COMPLETE**. To start an interactive session in the same checkout, run `pnpm dev`.
-
-At the `DEVBYAI >` prompt, enter these commands one at a time.
-
-| Enter | What to look for |
-| --- | --- |
-| `/status` | Confirm the workspace, provider and model. A first session normally uses `mock`. |
-| `/project` | Identify the project type, runtime, package manager and languages. |
-| `/map` | Find the source directories, manifests and configuration files. |
-| `/context` | See which files DevByAi selected and why. |
-| `/` | Browse the command palette. |
-| `/exit` | Return to your shell. |
-
-## Global installation
-
-To run `devbyai` from any project, package the CLI **from the repository root** after completing the source build.
-
-```sh
-npm pack ./apps/cli
-npm install --global ./devbyai-0.1.0.tgz
-devbyai --version
-```
-
-Use the filename printed by `npm pack` if the version changes. The installed package contains the bundled workspace code, so moving the original clone does not move the executable.
-
-Open a terminal in the project you want to work on and run `devbyai`. Run `/workspace` to confirm the directory before submitting a task.
-
-| Maintenance task | How to do it |
-| --- | --- |
-| Update a source checkout | Save local work, run `git pull --ff-only`, then repeat the install and build steps. Restart the CLI. |
-| Update a global installation | Build the updated checkout, create a fresh tarball and install that file globally again. |
-| Remove the global CLI | Run `npm uninstall --global devbyai`. |
-
-See the [installation guide](docs/installation.md) for packaging details and release status.
+</details>
 
 ## Model setup
 
@@ -142,7 +170,7 @@ Use shell commands before starting a session. Enter slash commands inside the De
 | Understand the repository | `/project`, `/map`, `/context`, `/history` |
 | Inspect the coding workflow | `/agents`, `/skills`, `/workflows`, `/pipeline` |
 | Check changes and diagnose problems | `/validate`, `/errors`, `/failures`, `/debug` |
-| Update a DevByAi source checkout | `/update` attempts a Git pull, dependency installation and rebuild. Check the output of each step. |
+| Update a DevByAi source checkout | Use `/update` only inside the DevByAi checkout. It attempts a Git pull, dependency installation and rebuild. Rerun the installer to refresh the global command. |
 
 </details>
 
@@ -160,10 +188,21 @@ Use `/failures` for recent failures and `/debug` for suggested fixes. Check the 
 
 ## Troubleshooting
 
+Run `devbyai doctor` to inspect the environment. For a build failure, check `node --version` and `npm --version` first.
+
+<details>
+<summary><strong>Installation finishes but the command is missing</strong></summary>
+
+Check the directory printed by the installer. On macOS and Linux, run `npm prefix -g` and add the `bin` folder under that prefix to your shell’s PATH. Reopen the terminal and check `command -v devbyai`. If you use a Node version manager, select the Node version you used to install the CLI.
+
+If npm reports a permission error, choose a user-writable npm prefix or a user-managed Node installation and retry. The installer leaves shell profiles and system settings untouched.
+
+</details>
+
 <details>
 <summary><strong>PowerShell cannot find devbyai</strong></summary>
 
-Run `npm prefix -g` and `Get-Command devbyai -All`. On Windows, the npm global prefix should appear in your user PATH. After changing PATH, close and reopen PowerShell. If the executable is missing, repeat the [global installation](#global-installation). From the built repository root, `pnpm dev` starts the CLI directly.
+Run `npm prefix -g` and `Get-Command devbyai -All`. On Windows, the npm global prefix should appear in your user PATH. After changing PATH, close and reopen PowerShell. If the executable is missing, repeat the [one-command installation](#install-and-run). From the built repository root, `pnpm dev` starts the CLI directly.
 
 </details>
 
@@ -208,7 +247,7 @@ Start with the [contribution guide](CONTRIBUTING.md) and [agent workflow](docs/a
 | `pnpm lint` | Check code with Biome. |
 | `pnpm verify:install` | Build, pack and test a CLI installation in a temporary npm prefix. |
 
-On Linux, the install verifier currently looks for the package under `<prefix>/node_modules`. npm can place it under `<prefix>/lib/node_modules`. If the entry-point check fails, compare `npm root -g` with the path in the error and check the executable separately with `devbyai --version`.
+The verifier runs the same installer in a temporary npm prefix and checks the packaged files, bundled entry point and command launcher. Run `node scripts/verify-install.mjs --keep` to inspect the result.
 
 **Extension guides** · [Add an agent](resources/adding-an-agent.md) · [Add a skill](resources/adding-a-skill.md) · [Add a provider](resources/adding-a-provider.md) · [Add a tool](resources/adding-a-tool.md)
 
@@ -217,3 +256,9 @@ For bugs, include your operating system, Node.js and pnpm versions, the command 
 ## License
 
 DevByAi is distributed under the [MIT License](LICENSE). Copyright © 2026 saikirantechy.
+
+<p align="center">
+  <a href="#install-and-run">↑ Back to installation</a> &nbsp;·&nbsp;
+  <a href="https://github.com/saikirantechy/devbyai/issues">Report an issue</a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
