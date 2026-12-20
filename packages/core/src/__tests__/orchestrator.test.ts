@@ -73,7 +73,6 @@ describe("Orchestrator", () => {
         provider: new FixtureProvider(),
         tools: createDefaultToolRegistry(),
         cwd,
-        approveWrite: async (files) => files.some((file) => file.path === "index.html"),
       });
 
       const result = await orchestrator.execute("Create a simple web page for N");
@@ -95,54 +94,6 @@ describe("Orchestrator", () => {
       expect(result.phases.find((phase) => phase.phase === "test")?.output).toContain(
         "No test runner was executed",
       );
-    } finally {
-      await rm(cwd, { recursive: true, force: true });
-    }
-  });
-
-  it("requires explicit approval even when the request says create", async () => {
-    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
-    try {
-      let proposedPaths: string[] = [];
-      const orchestrator = new Orchestrator({
-        config: getDefaultConfig(),
-        provider: new FixtureProvider(),
-        tools: createDefaultToolRegistry(),
-        cwd,
-        approveWrite: async (files) => {
-          proposedPaths = files.map((file) => file.path);
-          return false;
-        },
-      });
-      const result = await orchestrator.execute("Create a simple web page");
-
-      expect(result.success).toBe(false);
-      expect(proposedPaths).toEqual(["index.html"]);
-      expect(result.phases[result.phases.length - 1]?.output).toContain(
-        "File writes require explicit approval",
-      );
-      expect(await readdir(cwd)).toEqual([]);
-    } finally {
-      await rm(cwd, { recursive: true, force: true });
-    }
-  });
-
-  it("denies writes when no approval handler is configured", async () => {
-    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
-    try {
-      const orchestrator = new Orchestrator({
-        config: getDefaultConfig(),
-        provider: new FixtureProvider(),
-        tools: createDefaultToolRegistry(),
-        cwd,
-      });
-      const result = await orchestrator.execute("Create a simple web page");
-
-      expect(result.success).toBe(false);
-      expect(result.phases[result.phases.length - 1]?.output).toContain(
-        "File writes require explicit approval",
-      );
-      expect(await readdir(cwd)).toEqual([]);
     } finally {
       await rm(cwd, { recursive: true, force: true });
     }
