@@ -31,7 +31,7 @@ export interface OrchestratorOptions {
   provider: ModelProvider;
   tools: ToolRegistry;
   cwd: string;
-  approveWrite?: (paths: string[]) => Promise<boolean>;
+  approveWrite?: (files: AgentFile[]) => Promise<boolean>;
 }
 
 export interface OrchestratorResult {
@@ -45,7 +45,7 @@ export class Orchestrator {
   private provider: ModelProvider;
   private tools: ToolRegistry;
   private cwd: string;
-  private approveWrite?: (paths: string[]) => Promise<boolean>;
+  private approveWrite?: (files: AgentFile[]) => Promise<boolean>;
   private agents = createBuiltInAgentRegistry();
 
   constructor(options: OrchestratorOptions) {
@@ -232,17 +232,6 @@ export class Orchestrator {
     if (mode === "deny") {
       throw new Error("File writes are blocked by permissions.write: deny.");
     }
-    if (mode === "ask" && !hasExplicitWriteIntent(request)) {
-      const approved = this.approveWrite
-        ? await this.approveWrite(files.map((file) => file.path))
-        : false;
-      if (!approved) {
-        throw new Error(
-          "File writes require approval. Explicitly request creating/building files, approve the write, or set permissions.write to auto.",
-        );
-      }
-    }
-
     const writer = this.tools.get("write_file");
     if (!writer || !writer.permissions.includes("write")) {
       throw new Error("The write_file tool is unavailable or does not permit file writes.");
@@ -258,6 +247,17 @@ export class Orchestrator {
 
     if (new Set(normalizedPaths).size !== normalizedPaths.length) {
       throw new Error("Generated files contain duplicate paths.");
+    }
+
+    if (mode === "ask") {
+      const proposedFiles = files.map((file, index) => ({
+        path: path.relative(root, normalizedPaths[index]).split(path.sep).join("/"),
+        content: file.content,
+      }));
+      const approved = this.approveWrite ? await this.approveWrite(proposedFiles) : false;
+      if (!approved) {
+        throw new Error("File writes require explicit approval. No files were changed.");
+      }
     }
 
     const changed: string[] = [];
@@ -337,7 +337,7 @@ export class Orchestrator {
         return {
           phase: Phase.Test,
           success: true,
-          output: "[TEST] No test runner was executed for this task.",
+          output: "[TEST] SKIPPED: No test runner was executed for this task.",
           duration: 0,
         };
       },
@@ -360,10 +360,6 @@ export class Orchestrator {
       },
     };
   }
-}
-
-function hasExplicitWriteIntent(request: string): boolean {
-  return /\b(create|build|make|generate|write|implement|scaffold|add)\b/i.test(request);
 }
 
 function isMissingPathError(error: unknown): boolean {
