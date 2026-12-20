@@ -11,6 +11,7 @@ import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createInterface as createReadlineInterface } from "node:readline/promises";
 
 import { getApiKey, getConfig, loadConfig } from "@devbyai/config";
 import { Orchestrator } from "@devbyai/core";
@@ -153,13 +154,36 @@ program.argument("[task]", "Task to execute (optional)").action(async (task?: st
     console.log();
 
     const tools = createDefaultToolRegistry();
-    const orchestrator = new Orchestrator({ config, provider, tools, cwd });
+    const approvalRl = createReadlineInterface({ input: process.stdin, output: process.stdout });
+    const orchestrator = new Orchestrator({
+      config,
+      provider,
+      tools,
+      cwd,
+      approveWrite: async (files) => {
+        console.log();
+        console.log(chalk.bold.yellow("PROPOSED FILE CHANGES"));
+        for (const file of files) {
+          console.log(chalk.cyan(`--- ${file.path} ---`));
+          console.log(file.content);
+        }
+        const answer = await approvalRl.question("Apply these file changes? [y/N] ");
+        return /^y(es)?$/i.test(answer.trim());
+      },
+    });
 
-    const result = await orchestrator.execute(task);
+    let result: Awaited<ReturnType<Orchestrator["execute"]>>;
+    try {
+      result = await orchestrator.execute(task);
+    } finally {
+      approvalRl.close();
+    }
 
     for (const phase of result.phases) {
       const phaseName = phase.phase.toUpperCase();
-      if (phase.success) {
+      if (phase.status === "skipped") {
+        pipeline.skip(phaseName, phase.output.split("\n")[0]);
+      } else if (phase.success) {
         pipeline.complete(phaseName, phase.output.split("\n")[0]);
       } else {
         pipeline.error(phaseName, phase.output.split("\n")[0]);

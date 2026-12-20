@@ -1174,7 +1174,11 @@ function handleUpdate(): void {
 // Execute task
 // ---------------------------------------------------------------------------
 
-async function executeTask(task: string, options: InteractiveOptions): Promise<void> {
+async function executeTask(
+  task: string,
+  options: InteractiveOptions,
+  approveWrite: (files: Array<{ path: string; content: string }>) => Promise<boolean>,
+): Promise<void> {
   const cwd = options.cwd;
   const session = getSessionManager(cwd);
   const memory = getTaskMemory(cwd);
@@ -1271,7 +1275,7 @@ async function executeTask(task: string, options: InteractiveOptions): Promise<v
   memory.updateStatus(taskRecord.id, "exploring");
 
   const tools = createDefaultToolRegistry();
-  const orchestrator = new Orchestrator({ config, provider, tools, cwd });
+  const orchestrator = new Orchestrator({ config, provider, tools, cwd, approveWrite });
 
   // Create pipeline
   const pipeline = createPipeline(["EXPLORE", "PLAN", "BUILD", "REVIEW", "TEST", "SHIP"]);
@@ -1287,7 +1291,9 @@ async function executeTask(task: string, options: InteractiveOptions): Promise<v
   // Update pipeline visualization with results
   for (const phase of result.phases) {
     const phaseName = phase.phase.toUpperCase();
-    if (phase.success) {
+    if (phase.status === "skipped") {
+      pipeline.skip(phaseName, phase.output.split("\n")[0]);
+    } else if (phase.success) {
       pipeline.complete(phaseName, phase.output.split("\n")[0]);
     } else {
       pipeline.error(phaseName, phase.output.split("\n")[0]);
@@ -1458,7 +1464,18 @@ export async function startInteractive(options: InteractiveOptions): Promise<voi
       }
     } else {
       // Natural language task
-      await executeTask(trimmed, options);
+      await executeTask(trimmed, options, async (files) => {
+        console.log();
+        console.log(chalk.bold.yellow("PROPOSED FILE CHANGES"));
+        for (const file of files) {
+          console.log(chalk.cyan(`--- ${file.path} ---`));
+          console.log(file.content);
+        }
+        const answer = await new Promise<string>((resolveAnswer) => {
+          rl.question("Apply these file changes? [y/N] ", resolveAnswer);
+        });
+        return /^y(es)?$/i.test(answer.trim());
+      });
     }
 
     rl.prompt();
