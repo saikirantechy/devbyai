@@ -127,6 +127,27 @@ describe("Orchestrator", () => {
     }
   });
 
+  it("denies writes when no approval handler is configured", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      const orchestrator = new Orchestrator({
+        config: getDefaultConfig(),
+        provider: new FixtureProvider(),
+        tools: createDefaultToolRegistry(),
+        cwd,
+      });
+      const result = await orchestrator.execute("Create a simple web page");
+
+      expect(result.success).toBe(false);
+      expect(result.phases[result.phases.length - 1]?.output).toContain(
+        "File writes require explicit approval",
+      );
+      expect(await readdir(cwd)).toEqual([]);
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
   it("stops when generated file paths escape the workspace", async () => {
     const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
     const provider = new FixtureProvider(

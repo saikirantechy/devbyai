@@ -172,7 +172,7 @@ program.argument("[task]", "Task to execute (optional)").action(async (task?: st
       },
     });
 
-    let result;
+    let result: Awaited<ReturnType<Orchestrator["execute"]>>;
     try {
       result = await orchestrator.execute(task);
     } finally {
