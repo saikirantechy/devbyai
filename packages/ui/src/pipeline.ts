@@ -7,7 +7,7 @@
 import chalk from "chalk";
 import { symbols } from "./symbols.js";
 
-export type PhaseStatus = "complete" | "running" | "waiting" | "error";
+export type PhaseStatus = "complete" | "running" | "waiting" | "error" | "skipped";
 
 export interface PipelineStep {
   /** Phase name */
@@ -38,6 +38,9 @@ function renderStep(step: PipelineStep, maxWidth: number): string {
       break;
     case "error":
       indicator = chalk.red(symbols.error);
+      break;
+    case "skipped":
+      indicator = chalk.yellow("–");
       break;
   }
 
@@ -92,6 +95,12 @@ export class PipelineProgress {
     if (detail) this.details.set(name, detail);
   }
 
+  /** Mark a phase as skipped without implying that it passed */
+  skip(name: string, detail?: string): void {
+    this.steps.set(name, "skipped");
+    if (detail) this.details.set(name, detail);
+  }
+
   /** Mark a phase as error */
   error(name: string, detail?: string): void {
     this.steps.set(name, "error");
@@ -105,7 +114,7 @@ export class PipelineProgress {
 
   /** Check if all phases are complete */
   isComplete(): boolean {
-    return Array.from(this.steps.values()).every((s) => s === "complete" || s === "error");
+    return Array.from(this.steps.values()).every((s) => s === "complete" || s === "error" || s === "skipped");
   }
 
   /** Render the pipeline as a string */

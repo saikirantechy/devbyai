@@ -18,6 +18,8 @@ export enum Phase {
 export interface PhaseResult {
   phase: Phase;
   success: boolean;
+  /** Explicit phase outcome; skipped work is not reported as passed. */
+  status?: "passed" | "failed" | "skipped";
   output: string;
   duration: number;
   filesChanged?: string[];
@@ -74,7 +76,7 @@ export async function runPipeline(
     try {
       const result = await handler.execute({ ...context, results });
       results.push({ ...result, duration: Date.now() - start });
-      if (!result.success) {
+      if (!result.success && result.status !== "skipped") {
         context.shouldStop = true;
       }
     } catch (err) {

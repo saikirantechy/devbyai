@@ -94,6 +94,35 @@ describe("runPipeline", () => {
     expect(results[1].output).toContain("planning failed");
   });
 
+  it("continues after a skipped phase without treating it as passed", async () => {
+    const handlers: PhaseHandler[] = [
+      createMockHandler(Phase.Explore),
+      {
+        phase: Phase.Test,
+        async execute() {
+          return {
+            phase: Phase.Test,
+            success: false,
+            status: "skipped",
+            output: "No test runner available",
+            duration: 0,
+          };
+        },
+      },
+      createMockHandler(Phase.Ship, "finished with skipped validation"),
+    ];
+    const results = await runPipeline(
+      handlers,
+      createContext(),
+      { phases: [Phase.Explore, Phase.Test, Phase.Ship], requireApproval: [] },
+    );
+
+    expect(results).toHaveLength(3);
+    expect(results[1]?.success).toBe(false);
+    expect(results[1]?.status).toBe("skipped");
+    expect(results[2]?.phase).toBe(Phase.Ship);
+  });
+
   it("respects shouldStop flag", async () => {
     const context = createContext();
     context.shouldStop = true;

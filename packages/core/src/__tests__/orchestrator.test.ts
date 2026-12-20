@@ -73,11 +73,12 @@ describe("Orchestrator", () => {
         provider: new FixtureProvider(),
         tools: createDefaultToolRegistry(),
         cwd,
+        approveWrite: async (files) => files.some((file) => file.path === "index.html"),
       });
 
       const result = await orchestrator.execute("Create a simple web page for N");
 
-      expect(result.success, result.phases.map((phase) => phase.output).join("\n")).toBe(true);
+      expect(result.success, result.phases.map((phase) => phase.output).join("\n")).toBe(false);
       expect(result.phases.map((phase) => phase.phase)).toEqual([
         "explore",
         "plan",
@@ -91,9 +92,63 @@ describe("Orchestrator", () => {
       ]);
       const html = await readFile(path.join(cwd, "index.html"), "utf-8");
       expect(html).toContain("<h1>N</h1>");
-      expect(result.phases.find((phase) => phase.phase === "test")?.output).toContain(
-        "No test runner was executed",
+      const testPhase = result.phases.find((phase) => phase.phase === "test");
+      expect(testPhase?.status).toBe("skipped");
+      expect(testPhase?.success).toBe(false);
+      expect(testPhase?.output).toContain("No test runner was executed");
+      expect(result.phases.find((phase) => phase.phase === "ship")?.output).toContain(
+        "validation is incomplete",
       );
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("requires explicit approval even when the request says create", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      let proposedFiles: Array<{ path: string; content: string }> = [];
+      const orchestrator = new Orchestrator({
+        config: getDefaultConfig(),
+        provider: new FixtureProvider(),
+        tools: createDefaultToolRegistry(),
+        cwd,
+        approveWrite: async (files) => {
+          proposedFiles = files;
+          return false;
+        },
+      });
+      const result = await orchestrator.execute("Create a simple web page");
+
+      expect(result.success).toBe(false);
+      expect(proposedFiles).toEqual([
+        expect.objectContaining({ path: "index.html", content: expect.stringContaining("<h1>N</h1>") }),
+      ]);
+      expect(result.phases[result.phases.length - 1]?.output).toContain(
+        "File writes require explicit approval",
+      );
+      expect(await readdir(cwd)).toEqual([]);
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("denies writes when no approval handler is configured", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      const orchestrator = new Orchestrator({
+        config: getDefaultConfig(),
+        provider: new FixtureProvider(),
+        tools: createDefaultToolRegistry(),
+        cwd,
+      });
+      const result = await orchestrator.execute("Create a simple web page");
+
+      expect(result.success).toBe(false);
+      expect(result.phases[result.phases.length - 1]?.output).toContain(
+        "File writes require explicit approval",
+      );
+      expect(await readdir(cwd)).toEqual([]);
     } finally {
       await rm(cwd, { recursive: true, force: true });
     }
