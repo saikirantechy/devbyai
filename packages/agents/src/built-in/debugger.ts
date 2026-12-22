@@ -23,6 +23,7 @@ export type ErrorCategory =
   | "dependency"
   | "permission"
   | "network"
+  | "cloud"
   | "unknown";
 
 export interface ParsedError {
@@ -176,6 +177,45 @@ const ERROR_PATTERNS: Array<{
     category: "network",
     severity: "error",
   },
+  // Google Cloud / API errors commonly seen in workshops and hackathons
+  {
+    pattern: /SERVICE_DISABLED|has not been used in project .+ before or it is disabled/i,
+    category: "cloud",
+    severity: "error",
+    extractCode: () => "SERVICE_DISABLED",
+  },
+  {
+    pattern: /PERMISSION_DENIED|does not have permission|caller does not have permission/i,
+    category: "cloud",
+    severity: "error",
+    extractCode: () => "PERMISSION_DENIED",
+  },
+  {
+    pattern:
+      /UNAUTHENTICATED|invalid authentication credentials|Reauthentication required|gcloud auth login/i,
+    category: "cloud",
+    severity: "error",
+    extractCode: () => "UNAUTHENTICATED",
+  },
+  {
+    pattern: /RESOURCE_EXHAUSTED|quota exceeded|rate limit exceeded|\bHTTP[= ]?429\b/i,
+    category: "cloud",
+    severity: "error",
+    extractCode: () => "RESOURCE_EXHAUSTED",
+  },
+  {
+    pattern: /no project ID|core\/project is unset|unset property \[core\/project\]/i,
+    category: "cloud",
+    severity: "error",
+    extractCode: () => "PROJECT_NOT_SET",
+  },
+  // Windows / sandbox EPERM directory errors
+  {
+    pattern: /EPERM:\s+operation not permitted/i,
+    category: "permission",
+    severity: "error",
+    extractCode: () => "EPERM",
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -248,6 +288,65 @@ const FIX_SUGGESTIONS: Record<
     relatedFiles: error.filePath ? [error.filePath] : [],
     command: "npx biome check --fix --unsafe .",
     safeToAutoApply: true,
+  }),
+  SERVICE_DISABLED: (error) => {
+    const apiMatch = error.raw.match(/([a-z0-9-]+\.googleapis\.com)/i);
+    const projectMatch = error.raw.match(/project\s+([a-z0-9-]+)/i);
+    const api = apiMatch ? apiMatch[1] : "<API_SERVICE>";
+    const project = projectMatch ? projectMatch[1] : "<PROJECT_ID>";
+    return {
+      error,
+      description: `Google Cloud API '${api}' is disabled on project '${project}'. Enable it and retry after propagation.`,
+      confidence: 0.95,
+      relatedFiles: [],
+      command: `gcloud services enable ${api} --project=${project}`,
+      safeToAutoApply: false,
+    };
+  },
+  PERMISSION_DENIED: (error) => ({
+    error,
+    description:
+      "Google Cloud IAM permission denied. Verify the active account, target project, and required IAM role.",
+    confidence: 0.85,
+    relatedFiles: [],
+    command: "gcloud auth list",
+    safeToAutoApply: false,
+  }),
+  UNAUTHENTICATED: (error) => ({
+    error,
+    description:
+      "Google Cloud authentication is missing or expired. Sign in again and verify Application Default Credentials.",
+    confidence: 0.9,
+    relatedFiles: [],
+    command: "gcloud auth login",
+    safeToAutoApply: false,
+  }),
+  RESOURCE_EXHAUSTED: (error) => ({
+    error,
+    description:
+      "API quota or rate limit exceeded (HTTP 429). Retry with backoff, switch to a lighter model, or isolate per-team quotas.",
+    confidence: 0.9,
+    relatedFiles: [],
+    command: null,
+    safeToAutoApply: false,
+  }),
+  PROJECT_NOT_SET: (error) => ({
+    error,
+    description:
+      "No default Google Cloud project is configured. Pass --project=<PROJECT_ID> or set core/project.",
+    confidence: 0.95,
+    relatedFiles: [],
+    command: "gcloud config set project <PROJECT_ID>",
+    safeToAutoApply: false,
+  }),
+  EPERM: (error) => ({
+    error,
+    description:
+      "OS or sandbox permission blocked file/directory access. Retry outside the restricted directory or verify write permissions.",
+    confidence: 0.75,
+    relatedFiles: [],
+    command: null,
+    safeToAutoApply: false,
   }),
 };
 
@@ -504,6 +603,16 @@ function getCategorySuggestion(error: ParsedError): FixSuggestion | null {
         command: null,
         safeToAutoApply: false,
       };
+    case "cloud":
+      return {
+        error,
+        description:
+          "Google Cloud setup or API error. Run `devbyai doctor --cloud` to verify auth, project, and enabled APIs.",
+        confidence: 0.8,
+        relatedFiles: [],
+        command: "devbyai doctor --cloud",
+        safeToAutoApply: false,
+      };
     default:
       return null;
   }
@@ -552,6 +661,11 @@ export function generateDebugSteps(errors: ParsedError[]): string[] {
   if (categories.includes("dependency")) {
     steps.push("3. Check import paths for typos");
     steps.push("4. Run `pnpm install` to install missing packages");
+  }
+
+  if (categories.includes("cloud")) {
+    steps.push("3. Run `devbyai doctor --cloud` to verify gcloud auth, project, and enabled APIs");
+    steps.push("4. Enable missing APIs or re-authenticate with `gcloud auth login`");
   }
 
   // Final steps
@@ -661,7 +775,10 @@ export class DebugAgent implements Agent {
       request.toLowerCase().includes("cannot find") ||
       request.toLowerCase().includes("enoent") ||
       request.toLowerCase().includes("eacces") ||
-      request.toLowerCase().includes("econnrefused")
+      request.toLowerCase().includes("econnrefused") ||
+      /service_disabled|permission_denied|unauthenticated|resource_exhausted|eperm|core\/project/i.test(
+        request,
+      )
     ) {
       return request;
     }

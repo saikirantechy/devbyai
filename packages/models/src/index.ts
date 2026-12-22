@@ -5,6 +5,7 @@
  * AI model integration.
  */
 
+import { GeminiProvider } from "./gemini.js";
 import { OpenAIProvider } from "./openai.js";
 
 // ---------------------------------------------------------------------------
@@ -222,6 +223,7 @@ export function createDefaultProviderRegistry(): ProviderRegistry {
   registry.register(() => new MockProvider());
 
   registry.register(() => new OpenAIProvider());
+  registry.register(() => new GeminiProvider());
 
   // Set default active provider
   registry.setActiveProvider("mock");
@@ -229,7 +231,11 @@ export function createDefaultProviderRegistry(): ProviderRegistry {
   return registry;
 }
 
-// Re-export OpenAI provider
+// Re-export OpenAI & Gemini providers
+export {
+  GeminiProvider,
+} from "./gemini.js";
+export type { GeminiProviderConfig } from "./gemini.js";
 export {
   OpenAIProvider,
   ProviderNotConfiguredError,
