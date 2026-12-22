@@ -49,12 +49,15 @@ describe("AgentRegistry", () => {
     const registry = createBuiltInAgentRegistry();
     const metadata = registry.listMetadata();
 
-    expect(metadata.length).toBe(5);
+    expect(metadata.length).toBe(8);
     expect(metadata.some((m) => m.role === "explorer")).toBe(true);
     expect(metadata.some((m) => m.role === "planner")).toBe(true);
     expect(metadata.some((m) => m.role === "builder")).toBe(true);
     expect(metadata.some((m) => m.role === "reviewer")).toBe(true);
     expect(metadata.some((m) => m.role === "debugger")).toBe(true);
+    expect(metadata.some((m) => m.role === "intake")).toBe(true);
+    expect(metadata.some((m) => m.role === "deployer")).toBe(true);
+    expect(metadata.some((m) => m.role === "mentor")).toBe(true);
   });
 
   it("should get agents by role", () => {
@@ -67,7 +70,7 @@ describe("AgentRegistry", () => {
 
   it("should return correct count", () => {
     const registry = createBuiltInAgentRegistry();
-    expect(registry.count()).toBe(5);
+    expect(registry.count()).toBe(8);
   });
 });
 

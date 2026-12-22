@@ -19,7 +19,7 @@ pnpm --filter @devbyai/byoa-hub build
 pnpm --filter @devbyai/byoa-hub start
 ```
 
-Open `http://localhost:8080` (health check at `http://localhost:8080/healthz`).
+Open `http://localhost:8080` (health check at `http://localhost:8080/api/health`; `/health` and `/healthz` also respond locally, while `/api/health` works on Cloud Run where `/healthz` is reserved).
 
 ## Environment Variables
 

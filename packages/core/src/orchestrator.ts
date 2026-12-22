@@ -32,6 +32,7 @@ export interface OrchestratorOptions {
   tools: ToolRegistry;
   cwd: string;
   approveWrite?: (files: AgentFile[]) => Promise<boolean>;
+  runTests?: (context: PipelineContext) => Promise<PhaseResult>;
 }
 
 export interface OrchestratorResult {
@@ -46,6 +47,7 @@ export class Orchestrator {
   private tools: ToolRegistry;
   private cwd: string;
   private approveWrite?: (files: AgentFile[]) => Promise<boolean>;
+  private runTests?: (context: PipelineContext) => Promise<PhaseResult>;
   private agents = createBuiltInAgentRegistry();
 
   constructor(options: OrchestratorOptions) {
@@ -54,6 +56,7 @@ export class Orchestrator {
     this.tools = options.tools;
     this.cwd = options.cwd;
     this.approveWrite = options.approveWrite;
+    this.runTests = options.runTests;
   }
 
   /**
@@ -333,7 +336,10 @@ export class Orchestrator {
   private createTestHandler(): PhaseHandler {
     return {
       phase: Phase.Test,
-      async execute(): Promise<PhaseResult> {
+      execute: async (context): Promise<PhaseResult> => {
+        if (this.runTests) {
+          return this.runTests(context);
+        }
         return {
           phase: Phase.Test,
           success: false,

@@ -4,7 +4,16 @@
  * Defines the core agent abstraction for specialized development roles.
  */
 
-export type AgentRole = "explorer" | "planner" | "builder" | "reviewer" | "researcher" | "debugger";
+export type AgentRole =
+  | "explorer"
+  | "planner"
+  | "builder"
+  | "reviewer"
+  | "researcher"
+  | "debugger"
+  | "intake"
+  | "deployer"
+  | "mentor";
 
 export interface AgentMetadata {
   /** Unique agent identifier */

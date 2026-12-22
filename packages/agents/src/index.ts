@@ -31,6 +31,10 @@ export { PlannerAgent, plannerMetadata } from "./built-in/planner.js";
 export { BuilderAgent, builderMetadata } from "./built-in/builder.js";
 export { ReviewerAgent, reviewerMetadata } from "./built-in/reviewer.js";
 export { DebugAgent, debuggerMetadata } from "./built-in/debugger.js";
+export { IntakeAgent, intakeMetadata } from "./built-in/intake.js";
+export { DeployAgent, deployerMetadata } from "./built-in/deployer.js";
+export { MentorAgent, mentorMetadata } from "./built-in/mentor.js";
+export type { DeveloperKnowledgeHit, MentorAgentOptions } from "./built-in/mentor.js";
 
 // Debug Agent types
 export type {
@@ -52,7 +56,10 @@ export {
 
 import { BuilderAgent } from "./built-in/builder.js";
 import { DebugAgent } from "./built-in/debugger.js";
+import { DeployAgent } from "./built-in/deployer.js";
 import { ExplorerAgent } from "./built-in/explorer.js";
+import { IntakeAgent } from "./built-in/intake.js";
+import { MentorAgent } from "./built-in/mentor.js";
 import { PlannerAgent } from "./built-in/planner.js";
 import { ReviewerAgent } from "./built-in/reviewer.js";
 import { AgentRegistry } from "./registry.js";
@@ -67,5 +74,8 @@ export function createBuiltInAgentRegistry(): AgentRegistry {
   registry.register(new BuilderAgent());
   registry.register(new ReviewerAgent());
   registry.register(new DebugAgent());
+  registry.register(new IntakeAgent());
+  registry.register(new DeployAgent());
+  registry.register(new MentorAgent());
   return registry;
 }

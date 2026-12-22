@@ -35,17 +35,19 @@ describe("BYOA Event Hub server", () => {
     await rm(tempDir, { recursive: true, force: true });
   });
 
-  it("exposes health status honestly in template + file mode", async () => {
-    const res = await fetch(`${baseUrl}/healthz`);
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body).toEqual({
-      status: "ok",
-      projectId: "byoa-agent-blr",
-      aiMode: "template",
-      storageMode: "file",
-      joinCodeRequired: true,
-    });
+  it("exposes health status on /api/health and /healthz in template + file mode", async () => {
+    for (const endpoint of ["/api/health", "/health", "/healthz"]) {
+      const res = await fetch(`${baseUrl}${endpoint}`);
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toEqual({
+        status: "ok",
+        projectId: "byoa-agent-blr",
+        aiMode: "template",
+        storageMode: "file",
+        joinCodeRequired: true,
+      });
+    }
   });
 
   it("rejects blueprint submission without the join code", async () => {

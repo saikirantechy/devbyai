@@ -300,7 +300,10 @@ export function createHubServer(options: HubServerOptions): Server {
     const method = req.method ?? "GET";
 
     try {
-      if (method === "GET" && url.pathname === "/healthz") {
+      if (
+        method === "GET" &&
+        (url.pathname === "/api/health" || url.pathname === "/health" || url.pathname === "/healthz")
+      ) {
         sendJson(res, 200, {
           status: "ok",
           projectId: options.projectId,

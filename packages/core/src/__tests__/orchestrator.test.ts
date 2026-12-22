@@ -240,4 +240,31 @@ describe("Orchestrator", () => {
       await rm(cwd, { recursive: true, force: true });
     }
   });
+
+  it("executes Phase.Test when a runTests handler is supplied", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      const result = await new Orchestrator({
+        config: getDefaultConfig(),
+        provider: new FixtureProvider(),
+        tools: createDefaultToolRegistry(),
+        cwd,
+        approveWrite: async () => true,
+        runTests: async () => ({
+          phase: "test",
+          success: true,
+          output: "[TEST] PASSED: 1/1 checks passed.",
+          duration: 12,
+        }),
+      }).execute("Create a simple web page");
+
+      expect(result.success).toBe(true);
+      expect(result.phases.find((phase) => phase.phase === "test")?.output).toContain("PASSED");
+      expect(result.phases.find((phase) => phase.phase === "ship")?.output).toContain(
+        "Pipeline complete.",
+      );
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
 });
