@@ -110,10 +110,16 @@ export function getDefaultConfig(): DevByAIConfig {
  * Returns undefined if not found.
  */
 export function getApiKey(provider: string): string | undefined {
+  if (provider === "google") {
+    return process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
+  }
+  if (provider === "gemini") {
+    return process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  }
+
   const envVarMap: Record<string, string> = {
     openai: "OPENAI_API_KEY",
     anthropic: "ANTHROPIC_API_KEY",
-    google: "GOOGLE_API_KEY",
   };
 
   const envVar = envVarMap[provider];

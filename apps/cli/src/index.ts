@@ -380,9 +380,11 @@ program
       }
 
       if (id !== "mock" && !hasApiKey) {
-        console.log(
-          `      ${chalk.yellow(`⚠ Set ${id.toUpperCase()}_API_KEY environment variable`)}`,
-        );
+        const hint =
+          id === "google"
+            ? "Set GOOGLE_API_KEY or GEMINI_API_KEY environment variable"
+            : `Set ${id.toUpperCase()}_API_KEY environment variable`;
+        console.log(`      ${chalk.yellow(`⚠ ${hint}`)}`);
       }
       console.log();
     }
@@ -391,16 +393,25 @@ program
     console.log(`  ${chalk.bold.white("COMING SOON")}`);
     console.log();
     console.log(`    ${chalk.gray("─")} Anthropic`);
-    console.log(`    ${chalk.gray("─")} Google Gemini`);
     console.log(`    ${chalk.gray("─")} Ollama (Local)`);
     console.log();
   });
 
 // --- devbyai doctor ---
+const BYOA_REQUIRED_APIS = [
+  "developerknowledge.googleapis.com",
+  "run.googleapis.com",
+  "aiplatform.googleapis.com",
+  "generativelanguage.googleapis.com",
+  "firestore.googleapis.com",
+];
+
 program
   .command("doctor")
   .description("Check DEVBYAI environment and diagnose issues")
-  .action(() => {
+  .option("--cloud", "Also check gcloud auth, active project, and BYOA Google Cloud APIs")
+  .option("--project <projectId>", "Google Cloud project ID to inspect with --cloud")
+  .action((options: { cloud?: boolean; project?: string }) => {
     const cwd = process.cwd();
 
     console.log();
@@ -460,6 +471,99 @@ program
       console.log(`    ${status.success(`Provider: ${providerId} (API key configured)`)}`);
     } else {
       console.log(`    ${status.warning(`Provider: ${providerId} (API key not found)`)}`);
+    }
+
+    // Optional Google Cloud pre-flight checks for workshops & events
+    if (options.cloud) {
+      console.log();
+      console.log(sectionHeader("GOOGLE CLOUD"));
+      console.log();
+
+      let gcloudOk = false;
+      try {
+        const versionLine = execSync("gcloud --version", {
+          encoding: "utf-8",
+          timeout: 10000,
+          stdio: ["ignore", "pipe", "pipe"],
+        })
+          .split(/\r?\n/)[0]
+          ?.trim();
+        console.log(`    ${status.success(`gcloud: ${versionLine || "installed"}`)}`);
+        gcloudOk = true;
+      } catch {
+        console.log(`    ${status.error("gcloud: not available or failed to run")}`);
+        console.log(`    ${chalk.gray("Install: https://cloud.google.com/sdk/docs/install")}`);
+        process.exitCode = 1;
+      }
+
+      if (gcloudOk) {
+        let activeAccount = "";
+        try {
+          activeAccount = execSync(
+            'gcloud auth list --filter=status:ACTIVE --format="value(account)" --quiet',
+            { encoding: "utf-8", timeout: 10000, stdio: ["ignore", "pipe", "pipe"] },
+          ).trim();
+          if (activeAccount) {
+            console.log(`    ${status.success(`Account: ${activeAccount}`)}`);
+          } else {
+            console.log(`    ${status.warning("Account: none active (run `gcloud auth login`)")}`);
+            process.exitCode = 1;
+          }
+        } catch {
+          console.log(`    ${status.error("Account: unable to read gcloud auth state")}`);
+          process.exitCode = 1;
+        }
+
+        let projectId = options.project?.trim() || "";
+        if (!projectId) {
+          try {
+            projectId = execSync("gcloud config get-value project --quiet", {
+              encoding: "utf-8",
+              timeout: 10000,
+              stdio: ["ignore", "pipe", "pipe"],
+            }).trim();
+          } catch {
+            projectId = "";
+          }
+        }
+
+        if (!projectId || projectId === "(unset)") {
+          console.log(
+            `    ${status.warning("Project: unset (pass --project <ID> or run `gcloud config set project <ID>`)")}`,
+          );
+          process.exitCode = 1;
+        } else if (!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/i.test(projectId)) {
+          console.log(`    ${status.error(`Project: invalid project ID format (${projectId})`)}`);
+          process.exitCode = 1;
+        } else {
+          console.log(`    ${status.success(`Project: ${projectId}`)}`);
+          try {
+            const enabledRaw = execSync(
+              `gcloud services list --enabled --project=${projectId} --format="value(config.name)" --quiet`,
+              { encoding: "utf-8", timeout: 15000, stdio: ["ignore", "pipe", "pipe"] },
+            );
+            const enabledSet = new Set(
+              enabledRaw
+                .split(/\r?\n/)
+                .map((line) => line.trim())
+                .filter(Boolean),
+            );
+            const missingApis = BYOA_REQUIRED_APIS.filter((api) => !enabledSet.has(api));
+            if (missingApis.length === 0) {
+              console.log(`    ${status.success("BYOA APIs: all required APIs enabled")}`);
+            } else {
+              console.log(`    ${status.warning(`Missing APIs: ${missingApis.join(", ")}`)}`);
+              console.log(
+                `    ${chalk.gray(`Fix: gcloud services enable ${missingApis.join(" ")} --project=${projectId}`)}`,
+              );
+              process.exitCode = 1;
+            }
+          } catch {
+            console.log(`    ${status.error(`BYOA APIs: failed to inspect services for ${projectId}`)}`);
+            process.exitCode = 1;
+          }
+        }
+      }
     }
 
     console.log();
