@@ -1276,7 +1276,10 @@ async function executeTask(
   memory.updateStatus(taskRecord.id, "exploring");
 
   const tools = createDefaultToolRegistry();
-  const orchestrator = new Orchestrator({ config, provider, tools, cwd, approveWrite, approveCommand });
+  const executionController = new AbortController();
+  const abortExecution = () => executionController.abort();
+  process.once("SIGINT", abortExecution);
+  const orchestrator = new Orchestrator({ config, provider, tools, cwd, approveWrite, approveCommand, signal: executionController.signal });
 
   // Create pipeline
   const pipeline = createPipeline(["EXPLORE", "PLAN", "BUILD", "REVIEW", "TEST", "SHIP"]);
@@ -1287,7 +1290,12 @@ async function executeTask(
 
   // Execute pipeline
   memory.updateStatus(taskRecord.id, "planning");
-  const result = await orchestrator.execute(task);
+  let result: Awaited<ReturnType<Orchestrator["execute"]>>;
+  try {
+    result = await orchestrator.execute(task);
+  } finally {
+    process.removeListener("SIGINT", abortExecution);
+  }
 
   // Update pipeline visualization with results
   for (const phase of result.phases) {
