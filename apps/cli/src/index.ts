@@ -170,6 +170,15 @@ program.argument("[task]", "Task to execute (optional)").action(async (task?: st
         const answer = await approvalRl.question("Apply these file changes? [y/N] ");
         return /^y(es)?$/i.test(answer.trim());
       },
+      approveCommand: async ({ command, cwd: commandCwd, timeout }) => {
+        console.log();
+        console.log(chalk.bold.yellow("COMMAND APPROVAL REQUIRED"));
+        console.log(chalk.cyan(`$ ${command}`));
+        console.log(chalk.gray(`Working directory: ${commandCwd}`));
+        console.log(chalk.gray(`Timeout: ${timeout}ms`));
+        const answer = await approvalRl.question("Run this command? [y/N] ");
+        return /^y(es)?$/i.test(answer.trim());
+      },
     });
 
     let result: Awaited<ReturnType<Orchestrator["execute"]>>;
