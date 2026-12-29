@@ -154,12 +154,16 @@ program.argument("[task]", "Task to execute (optional)").action(async (task?: st
     console.log();
 
     const tools = createDefaultToolRegistry();
+    const executionController = new AbortController();
+    const abortExecution = () => executionController.abort();
+    process.once("SIGINT", abortExecution);
     const approvalRl = createReadlineInterface({ input: process.stdin, output: process.stdout });
     const orchestrator = new Orchestrator({
       config,
       provider,
       tools,
       cwd,
+      signal: executionController.signal,
       approveWrite: async (files) => {
         console.log();
         console.log(chalk.bold.yellow("PROPOSED FILE CHANGES"));
@@ -185,6 +189,7 @@ program.argument("[task]", "Task to execute (optional)").action(async (task?: st
     try {
       result = await orchestrator.execute(task);
     } finally {
+      process.removeListener("SIGINT", abortExecution);
       approvalRl.close();
     }
 
