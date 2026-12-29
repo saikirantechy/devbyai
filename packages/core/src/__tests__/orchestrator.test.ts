@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { getDefaultConfig } from "@devbyai/config";
@@ -240,4 +240,146 @@ describe("Orchestrator", () => {
       await rm(cwd, { recursive: true, force: true });
     }
   });
+
+  it("runs discovered validation commands only after explicit approval", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      await writeFile(path.join(cwd, "package.json"), JSON.stringify({ scripts: { test: "echo pass" } }));
+      const tools = createDefaultToolRegistry();
+      const commands: string[] = [];
+      tools.register({
+        name: "run_command",
+        description: "Fixture command runner",
+        permissions: ["execute"],
+        inputSchema: {},
+        async execute(input) {
+          commands.push(String(input.command));
+          return { success: true, output: "fixture tests passed" };
+        },
+      });
+      const result = await new Orchestrator({
+        config: getDefaultConfig(),
+        provider: new FixtureProvider(),
+        tools,
+        cwd,
+        approveWrite: async () => true,
+        approveCommand: async ({ command }) => command === "npm run test --if-present",
+      }).execute("Create a simple web page");
+
+      expect(result.success).toBe(true);
+      expect(commands).toEqual(["npm run test --if-present"]);
+      expect(result.phases.find((phase) => phase.phase === "test")?.status).toBe("passed");
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("does not execute validation commands when approval is denied", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      await writeFile(path.join(cwd, "package.json"), JSON.stringify({ scripts: { test: "echo pass" } }));
+      const tools = createDefaultToolRegistry();
+      let executions = 0;
+      tools.register({
+        name: "run_command",
+        description: "Fixture command runner",
+        permissions: ["execute"],
+        inputSchema: {},
+        async execute() {
+          executions += 1;
+          return { success: true, output: "should not run" };
+        },
+      });
+      const result = await new Orchestrator({
+        config: getDefaultConfig(),
+        provider: new FixtureProvider(),
+        tools,
+        cwd,
+        approveWrite: async () => true,
+        approveCommand: async () => false,
+      }).execute("Create a simple web page");
+
+      expect(executions).toBe(0);
+      expect(result.success).toBe(false);
+      expect(result.phases.find((phase) => phase.phase === "test")?.status).toBe("skipped");
+      expect(result.phases.find((phase) => phase.phase === "test")?.output).toContain("not approved");
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("rolls back earlier writes when a later file write fails", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    const provider = new FixtureProvider(JSON.stringify({
+      summary: "Update two files.",
+      files: [
+        { path: "existing.txt", content: "updated" },
+        { path: "new.txt", content: "new content" },
+      ],
+    }));
+    try {
+      await writeFile(path.join(cwd, "existing.txt"), "original");
+      const tools = createDefaultToolRegistry();
+      let writes = 0;
+      tools.register({
+        name: "write_file",
+        description: "Fixture writer",
+        permissions: ["write"],
+        inputSchema: {},
+        async execute(input) {
+          writes += 1;
+          if (writes === 2) return { success: false, output: "", error: "fixture write failure" };
+          await writeFile(String(input.path), String(input.content));
+          return { success: true, output: "written" };
+        },
+      });
+      const result = await new Orchestrator({
+        config: getDefaultConfig(),
+        provider,
+        tools,
+        cwd,
+        approveWrite: async () => true,
+      }).execute("Update two files");
+
+      expect(result.success).toBe(false);
+      expect(await readFile(path.join(cwd, "existing.txt"), "utf-8")).toBe("original");
+      await expect(readFile(path.join(cwd, "new.txt"), "utf-8")).rejects.toMatchObject({ code: "ENOENT" });
+      expect(result.phases.find((phase) => phase.phase === "build")?.output).toContain("rolled back");
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
+
+  it("reports a failed validation command instead of marking the task complete", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      await writeFile(path.join(cwd, "package.json"), JSON.stringify({ scripts: { test: "exit 1" } }));
+      const tools = createDefaultToolRegistry();
+      tools.register({
+        name: "run_command",
+        description: "Fixture command runner",
+        permissions: ["execute"],
+        inputSchema: {},
+        async execute() {
+          return { success: false, output: "fixture test failure", error: "exit code 1" };
+        },
+      });
+      const result = await new Orchestrator({
+        config: getDefaultConfig(),
+        provider: new FixtureProvider(),
+        tools,
+        cwd,
+        approveWrite: async () => true,
+        approveCommand: async () => true,
+      }).execute("Create a simple web page");
+
+      expect(result.success).toBe(false);
+      expect(result.phases.find((phase) => phase.phase === "test")?.status).toBe("failed");
+      expect(result.phases.find((phase) => phase.phase === "test")?.output).toContain("fixture test failure");
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
 });

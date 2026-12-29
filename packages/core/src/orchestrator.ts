@@ -5,7 +5,7 @@
  * and coordinates between models, tools, and phases.
  */
 
-import { lstat, mkdir, readFile, readdir, realpath } from "node:fs/promises";
+import { lstat, mkdir, readFile, readdir, realpath, unlink, writeFile as writeFileSystem } from "node:fs/promises";
 import path from "node:path";
 import {
   type Agent,
@@ -32,6 +32,8 @@ export interface OrchestratorOptions {
   tools: ToolRegistry;
   cwd: string;
   approveWrite?: (files: AgentFile[]) => Promise<boolean>;
+  approveCommand?: (command: { command: string; cwd: string; timeout: number }) => Promise<boolean>;
+  signal?: AbortSignal;
 }
 
 export interface OrchestratorResult {
@@ -46,6 +48,8 @@ export class Orchestrator {
   private tools: ToolRegistry;
   private cwd: string;
   private approveWrite?: (files: AgentFile[]) => Promise<boolean>;
+  private approveCommand?: (command: { command: string; cwd: string; timeout: number }) => Promise<boolean>;
+  private signal?: AbortSignal;
   private agents = createBuiltInAgentRegistry();
 
   constructor(options: OrchestratorOptions) {
@@ -54,6 +58,8 @@ export class Orchestrator {
     this.tools = options.tools;
     this.cwd = options.cwd;
     this.approveWrite = options.approveWrite;
+    this.approveCommand = options.approveCommand;
+    this.signal = options.signal;
   }
 
   /**
@@ -261,29 +267,58 @@ export class Orchestrator {
     }
 
     const changed: string[] = [];
-    for (let index = 0; index < files.length; index += 1) {
-      const absolutePath = normalizedPaths[index];
-      const parentDirectory = path.dirname(absolutePath);
-      await this.ensureSafeParentDirectory(root, parentDirectory);
+    const snapshots = new Map<string, Buffer | null>();
+    try {
+      for (let index = 0; index < files.length; index += 1) {
+        if (this.signal?.aborted) throw new Error("Operation cancelled. No further files will be written.");
+        const absolutePath = normalizedPaths[index];
+        const parentDirectory = path.dirname(absolutePath);
+        await this.ensureSafeParentDirectory(root, parentDirectory);
 
-      try {
-        const targetStat = await lstat(absolutePath);
-        if (targetStat.isSymbolicLink()) {
-          throw new Error(`Refusing to overwrite symbolic link: ${files[index].path}`);
+        try {
+          const targetStat = await lstat(absolutePath);
+          if (targetStat.isSymbolicLink() || !targetStat.isFile()) {
+            throw new Error(`Refusing to overwrite a non-regular file or symbolic link: ${files[index].path}`);
+          }
+          const actualTarget = await realpath(absolutePath);
+          this.assertPathWithinWorkspace(root, actualTarget);
+          snapshots.set(absolutePath, await readFile(absolutePath));
+        } catch (error) {
+          if (!isMissingPathError(error)) throw error;
+          snapshots.set(absolutePath, null);
         }
-        const actualTarget = await realpath(absolutePath);
-        this.assertPathWithinWorkspace(root, actualTarget);
-      } catch (error) {
-        if (!isMissingPathError(error)) throw error;
-      }
 
-      const result = await writer.execute({ path: absolutePath, content: files[index].content });
-      if (!result.success) {
-        throw new Error(`Failed to write ${files[index].path}: ${result.error ?? result.output}`);
+        const result = await writer.execute({ path: absolutePath, content: files[index].content });
+        if (!result.success) {
+          throw new Error(`Failed to write ${files[index].path}: ${result.error ?? result.output}`);
+        }
+        changed.push(path.relative(root, absolutePath).split(path.sep).join("/"));
       }
-      changed.push(path.relative(root, absolutePath).split(path.sep).join("/"));
+      return changed;
+    } catch (error) {
+      const rollbackErrors: string[] = [];
+      for (const [absolutePath, previousContent] of [...snapshots.entries()].reverse()) {
+        try {
+          const current = await lstat(absolutePath).catch((cause: unknown) => {
+            if (isMissingPathError(cause)) return null;
+            throw cause;
+          });
+          if (current?.isSymbolicLink()) throw new Error("Refusing rollback through a symbolic link.");
+          if (previousContent === null) {
+            if (current) await unlink(absolutePath);
+          } else {
+            await writeFileSystem(absolutePath, previousContent);
+          }
+        } catch (rollbackError) {
+          rollbackErrors.push(`${absolutePath}: ${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)}`);
+        }
+      }
+      const message = error instanceof Error ? error.message : String(error);
+      if (rollbackErrors.length > 0) {
+        throw new Error(`${message}. Rollback was incomplete: ${rollbackErrors.join("; ")}`);
+      }
+      throw new Error(`${message}. Previously applied file changes were rolled back.`);
     }
-    return changed;
   }
 
   private resolveWorkspacePath(root: string, file: string): string {
@@ -333,14 +368,60 @@ export class Orchestrator {
   private createTestHandler(): PhaseHandler {
     return {
       phase: Phase.Test,
-      async execute(): Promise<PhaseResult> {
-        return {
-          phase: Phase.Test,
-          success: false,
-          status: "skipped",
-          output: "[TEST] SKIPPED: No test runner was executed for this task.",
-          duration: 0,
-        };
+      execute: async (): Promise<PhaseResult> => {
+        if (this.signal?.aborted) {
+          return { phase: Phase.Test, success: false, status: "failed", output: "[TEST] Cancelled before validation started.", duration: 0 };
+        }
+
+        let manifest: { scripts?: Record<string, unknown>; packageManager?: string };
+        try {
+          manifest = JSON.parse(await readFile(path.join(this.cwd, "package.json"), "utf-8")) as typeof manifest;
+        } catch {
+          return { phase: Phase.Test, success: false, status: "skipped", output: "[TEST] SKIPPED: No readable package.json was found; no validation command was inferred.", duration: 0 };
+        }
+
+        const scripts = manifest.scripts ?? {};
+        const candidates = ["test", "typecheck", "lint", "build"].filter((name) => typeof scripts[name] === "string" && scripts[name] !== "");
+        if (candidates.length === 0) {
+          return { phase: Phase.Test, success: false, status: "skipped", output: "[TEST] SKIPPED: package.json defines none of test, typecheck, lint, or build.", duration: 0 };
+        }
+
+        const lockfiles = await Promise.all(["pnpm-lock.yaml", "yarn.lock", "package-lock.json"].map(async (name) => {
+          try { await readFile(path.join(this.cwd, name)); return name; } catch { return null; }
+        }));
+        const packageManager = manifest.packageManager?.split("@")[0] ?? (lockfiles[0] ? "pnpm" : lockfiles[1] ? "yarn" : "npm");
+        const runner = this.tools.get("run_command");
+        if (!runner || !runner.permissions.includes("execute")) {
+          return { phase: Phase.Test, success: false, status: "skipped", output: "[TEST] SKIPPED: The permissioned run_command tool is unavailable.", duration: 0 };
+        }
+        const permission = this.config.permissions?.execute ?? "ask";
+        if (permission === "deny") {
+          return { phase: Phase.Test, success: false, status: "skipped", output: "[TEST] SKIPPED: Command execution is denied by permissions.execute.", duration: 0 };
+        }
+
+        const outputs: string[] = [];
+        for (const script of candidates) {
+          if (this.signal?.aborted) {
+            return { phase: Phase.Test, success: false, status: "failed", output: `[TEST] Cancelled before ${script} validation.\n${outputs.join("\n")}`, duration: 0 };
+          }
+          const command = packageManager === "npm" ? "npm" : packageManager;
+          const commandArgs = packageManager === "npm" ? `run ${script} --if-present` : `run ${script}`;
+          const proposed = { command: `${command} ${commandArgs}`, cwd: this.cwd, timeout: 120_000 };
+          if (permission === "ask") {
+            if (!this.approveCommand) {
+              return { phase: Phase.Test, success: false, status: "skipped", output: `[TEST] SKIPPED: ${proposed.command} requires explicit approval, but no approval handler is configured.`, duration: 0 };
+            }
+            if (!(await this.approveCommand(proposed))) {
+              return { phase: Phase.Test, success: false, status: "skipped", output: `[TEST] SKIPPED: Command was not approved: ${proposed.command}.\n${outputs.join("\n")}`, duration: 0 };
+            }
+          }
+          const result = await runner.execute({ command: proposed.command, cwd: proposed.cwd, timeout: proposed.timeout, signal: this.signal });
+          outputs.push(`$ ${proposed.command}\n${result.output}`);
+          if (!result.success) {
+            return { phase: Phase.Test, success: false, status: "failed", output: `[TEST] FAILED: ${script} exited unsuccessfully.\n${outputs.join("\n\n")}`, duration: 0 };
+          }
+        }
+        return { phase: Phase.Test, success: true, status: "passed", output: `[TEST] PASSED: ${candidates.join(", ")} completed.\n${outputs.join("\n\n")}`, duration: 0 };
       },
     };
   }

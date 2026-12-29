@@ -9,6 +9,7 @@ import { exec } from "node:child_process";
 import type { Tool, ToolInput, ToolResult, ToolPermission } from "./types.js";
 
 const DEFAULT_TIMEOUT_MS = 120000;
+const MAX_TIMEOUT_MS = 120000;
 const MAX_BUFFER = 1024 * 1024 * 5; // 5MB
 const MAX_OUTPUT_CHARS = 50 * 1024; // 50KB
 
@@ -28,7 +29,9 @@ export class CommandRunnerTool implements Tool {
       cwd: { type: "string", description: "Working directory to run the command in" },
       timeout: {
         type: "number",
-        description: "Timeout in milliseconds (default 120000)",
+        description: "Timeout in milliseconds (default and maximum 120000)",
+        minimum: 1,
+        maximum: MAX_TIMEOUT_MS,
       },
     },
     required: ["command", "cwd"],
@@ -37,9 +40,17 @@ export class CommandRunnerTool implements Tool {
   async execute(input: ToolInput): Promise<CommandResult> {
     const command = input.command as string;
     const cwd = input.cwd as string;
-    const timeout = (input.timeout as number) ?? DEFAULT_TIMEOUT_MS;
+    const requestedTimeout = input.timeout as number | undefined;
+    const timeout = Number.isFinite(requestedTimeout)
+      ? Math.min(Math.max(requestedTimeout as number, 1), MAX_TIMEOUT_MS)
+      : DEFAULT_TIMEOUT_MS;
 
     const startedAt = Date.now();
+    const signal = input.signal as AbortSignal | undefined;
+
+    if (signal?.aborted) {
+      return { success: false, output: "[Command cancelled before execution.]", exitCode: 130, duration: 0 };
+    }
 
     try {
       const result = await new Promise<{
@@ -47,30 +58,31 @@ export class CommandRunnerTool implements Tool {
         stderr: string;
         exitCode: number;
         killed: boolean;
-      }>((resolve, reject) => {
+      }>((resolve) => {
         const child = exec(
           command,
           { cwd, timeout, maxBuffer: MAX_BUFFER, encoding: "utf-8" },
           (error, stdout, stderr) => {
+            signal?.removeEventListener("abort", abortChild);
             const err = error as (NodeJS.ErrnoException & { killed?: boolean; signal?: string }) | null;
-            const wasKilled = err !== null && (err.killed === true || err.signal === "SIGTERM");
-
-            const exitCode = err === null ? 0 : 1;
-
+            const wasKilled = signal?.aborted === true || (err !== null && (err.killed === true || err.signal === "SIGTERM"));
+            const exitCode = err === null ? 0 : signal?.aborted ? 130 : 1;
             resolve({ stdout, stderr, exitCode, killed: wasKilled });
           },
         );
 
+        const abortChild = () => child.kill("SIGTERM");
+        signal?.addEventListener("abort", abortChild, { once: true });
         child.on("error", (err) => {
+          signal?.removeEventListener("abort", abortChild);
           resolve({
             stdout: "",
             stderr: String(err),
-            exitCode: 1,
-            killed: false,
+            exitCode: signal?.aborted ? 130 : 1,
+            killed: signal?.aborted === true,
           });
         });
       });
-
       let output = (result.stdout || "") + (result.stderr || "");
       const duration = Date.now() - startedAt;
 
@@ -81,7 +93,9 @@ export class CommandRunnerTool implements Tool {
       }
 
       if (result.killed) {
-        output = `${output}\n[Command timed out after ${timeout}ms and was terminated.]`;
+        output = signal?.aborted
+          ? output + "\n[Command cancelled by the user and terminated.]"
+          : output + "\n[Command timed out after " + timeout + "ms and was terminated.]";
       }
 
       if (truncated) {

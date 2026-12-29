@@ -154,12 +154,16 @@ program.argument("[task]", "Task to execute (optional)").action(async (task?: st
     console.log();
 
     const tools = createDefaultToolRegistry();
+    const executionController = new AbortController();
+    const abortExecution = () => executionController.abort();
+    process.once("SIGINT", abortExecution);
     const approvalRl = createReadlineInterface({ input: process.stdin, output: process.stdout });
     const orchestrator = new Orchestrator({
       config,
       provider,
       tools,
       cwd,
+      signal: executionController.signal,
       approveWrite: async (files) => {
         console.log();
         console.log(chalk.bold.yellow("PROPOSED FILE CHANGES"));
@@ -170,12 +174,22 @@ program.argument("[task]", "Task to execute (optional)").action(async (task?: st
         const answer = await approvalRl.question("Apply these file changes? [y/N] ");
         return /^y(es)?$/i.test(answer.trim());
       },
+      approveCommand: async ({ command, cwd: commandCwd, timeout }) => {
+        console.log();
+        console.log(chalk.bold.yellow("COMMAND APPROVAL REQUIRED"));
+        console.log(chalk.cyan(`$ ${command}`));
+        console.log(chalk.gray(`Working directory: ${commandCwd}`));
+        console.log(chalk.gray(`Timeout: ${timeout}ms`));
+        const answer = await approvalRl.question("Run this command? [y/N] ");
+        return /^y(es)?$/i.test(answer.trim());
+      },
     });
 
     let result: Awaited<ReturnType<Orchestrator["execute"]>>;
     try {
       result = await orchestrator.execute(task);
     } finally {
+      process.removeListener("SIGINT", abortExecution);
       approvalRl.close();
     }
 
