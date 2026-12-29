@@ -415,7 +415,7 @@ export class Orchestrator {
               return { phase: Phase.Test, success: false, status: "skipped", output: `[TEST] SKIPPED: Command was not approved: ${proposed.command}.\n${outputs.join("\n")}`, duration: 0 };
             }
           }
-          const result = await runner.execute({ command: proposed.command, cwd: proposed.cwd, timeout: proposed.timeout });
+          const result = await runner.execute({ command: proposed.command, cwd: proposed.cwd, timeout: proposed.timeout, signal: this.signal });
           outputs.push(`$ ${proposed.command}\n${result.output}`);
           if (!result.success) {
             return { phase: Phase.Test, success: false, status: "failed", output: `[TEST] FAILED: ${script} exited unsuccessfully.\n${outputs.join("\n\n")}`, duration: 0 };
