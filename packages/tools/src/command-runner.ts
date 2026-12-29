@@ -9,6 +9,7 @@ import { exec } from "node:child_process";
 import type { Tool, ToolInput, ToolResult, ToolPermission } from "./types.js";
 
 const DEFAULT_TIMEOUT_MS = 120000;
+const MAX_TIMEOUT_MS = 120000;
 const MAX_BUFFER = 1024 * 1024 * 5; // 5MB
 const MAX_OUTPUT_CHARS = 50 * 1024; // 50KB
 
@@ -28,7 +29,9 @@ export class CommandRunnerTool implements Tool {
       cwd: { type: "string", description: "Working directory to run the command in" },
       timeout: {
         type: "number",
-        description: "Timeout in milliseconds (default 120000)",
+        description: "Timeout in milliseconds (default and maximum 120000)",
+        minimum: 1,
+        maximum: MAX_TIMEOUT_MS,
       },
     },
     required: ["command", "cwd"],
@@ -37,7 +40,10 @@ export class CommandRunnerTool implements Tool {
   async execute(input: ToolInput): Promise<CommandResult> {
     const command = input.command as string;
     const cwd = input.cwd as string;
-    const timeout = (input.timeout as number) ?? DEFAULT_TIMEOUT_MS;
+    const requestedTimeout = input.timeout as number | undefined;
+    const timeout = Number.isFinite(requestedTimeout)
+      ? Math.min(Math.max(requestedTimeout as number, 1), MAX_TIMEOUT_MS)
+      : DEFAULT_TIMEOUT_MS;
 
     const startedAt = Date.now();
     const signal = input.signal as AbortSignal | undefined;
