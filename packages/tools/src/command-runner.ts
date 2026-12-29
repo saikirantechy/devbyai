@@ -87,7 +87,9 @@ export class CommandRunnerTool implements Tool {
       }
 
       if (result.killed) {
-        output = `${output}\n[Command timed out after ${timeout}ms and was terminated.]`;
+        output = signal?.aborted
+          ? output + "\n[Command cancelled by the user and terminated.]"
+          : output + "\n[Command timed out after " + timeout + "ms and was terminated.]";
       }
 
       if (truncated) {
