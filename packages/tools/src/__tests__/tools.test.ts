@@ -99,4 +99,21 @@ describe("RunTestsTool", () => {
     expect(result.success).toBe(true);
     expect(result.output).toContain(filter);
   });
+
+  it("does not start a command when its abort signal is already cancelled", async () => {
+    const tool = new CommandRunnerTool();
+    const controller = new AbortController();
+    controller.abort();
+
+    const result = await tool.execute({
+      command: "node -e \"process.exit(9)\"",
+      cwd: process.cwd(),
+      signal: controller.signal,
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.exitCode).toBe(130);
+    expect(result.output).toContain("cancelled before execution");
+  });
+
 });
