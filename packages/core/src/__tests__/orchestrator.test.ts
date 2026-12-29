@@ -350,4 +350,36 @@ describe("Orchestrator", () => {
     }
   });
 
+
+  it("reports a failed validation command instead of marking the task complete", async () => {
+    const cwd = await mkdtemp(path.join(os.tmpdir(), "devbyai-orchestrator-"));
+    try {
+      await writeFile(path.join(cwd, "package.json"), JSON.stringify({ scripts: { test: "exit 1" } }));
+      const tools = createDefaultToolRegistry();
+      tools.register({
+        name: "run_command",
+        description: "Fixture command runner",
+        permissions: ["execute"],
+        inputSchema: {},
+        async execute() {
+          return { success: false, output: "fixture test failure", error: "exit code 1" };
+        },
+      });
+      const result = await new Orchestrator({
+        config: getDefaultConfig(),
+        provider: new FixtureProvider(),
+        tools,
+        cwd,
+        approveWrite: async () => true,
+        approveCommand: async () => true,
+      }).execute("Create a simple web page");
+
+      expect(result.success).toBe(false);
+      expect(result.phases.find((phase) => phase.phase === "test")?.status).toBe("failed");
+      expect(result.phases.find((phase) => phase.phase === "test")?.output).toContain("fixture test failure");
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
 });
